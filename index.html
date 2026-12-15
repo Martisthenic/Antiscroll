@@ -1346,16 +1346,19 @@ function calcProjections() {
 }
 const r5 = x => Math.round(x / 5) * 5;
 // Lissage exponentiel du score affiché, mis à jour une fois par session.
-function updateDisplay() {
+// Seul l'examen travaillé pendant la session est mis à jour (une session TAGE MAGE ne touche pas au TOEIC).
+function updateDisplay(touched) {
   const C = calcProjections(), d = S.disp;
   const ema = (old, nv) => nv == null ? old : old == null ? nv : (1 - SC.EMA) * old + SC.EMA * nv;
-  if (C.tm) d.tm = ema(d.tm, C.tm.score);
-  if (C.toeic) { d.R = ema(d.R, C.toeic.R); d.L = ema(d.L, C.toeic.L); }
+  if (C.tm && touched.tm) d.tm = ema(d.tm, C.tm.score);
+  if (C.toeic && touched.R) d.R = ema(d.R, C.toeic.R);
+  if (C.toeic && touched.L) d.L = ema(d.L, C.toeic.L);
 }
 function projections() {
   const C = calcProjections(), d = S.disp;
   if (C.tm && d.tm == null) d.tm = C.tm.score;              // première estimation
-  if (C.toeic && d.R == null) { d.R = C.toeic.R; d.L = C.toeic.L; }
+  if (C.toeic && d.R == null) d.R = C.toeic.R;
+  if (C.toeic && d.L == null) d.L = C.toeic.L;
   const tm = C.tm && Object.assign({}, C.tm, { score: Math.round(d.tm), raw: C.tm.score });
   let toeic = null;
   if (C.toeic) { const R = clamp(r5(d.R), 5, 495), L = clamp(r5(d.L), 5, 495); toeic = Object.assign({}, C.toeic, { R, L, score: R + L, raw: r5(C.toeic.R) + r5(C.toeic.L) }); }
@@ -2179,7 +2182,7 @@ function finish(reason) {
   // Streak
   const today = dayKey();
   if (S.streak.last !== today) { S.streak.count = S.streak.last === yesterdayKey() ? S.streak.count + 1 : 1; S.streak.last = today; S.streak.best = Math.max(S.streak.best, S.streak.count); }
-  updateDisplay();
+  updateDisplay({ tm: r.some(x => isTM(x.q.cat)), R: r.some(x => CATS[x.q.cat].sec === 'R'), L: r.some(x => CATS[x.q.cat].sec === 'L') });
   const P = projections();
   S.history.push({ t: now, tm: P.tm ? P.tm.score : null, toeic: P.toeic ? P.toeic.score : null });
   S.sessions.push({ t: now, mode: cfg.mode, cat: cfg.cat, n: r.length, ok: okN, avgT: avgT ? Math.round(avgT) : null, raw: cfg.mode === 'sprint' && isTM(cfg.cat) ? okN * 4 : null, tm: P.tm ? P.tm.score : null, toeic: P.toeic ? P.toeic.score : null, reason });
