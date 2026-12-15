@@ -2,7 +2,7 @@
 
 Application d'entraînement mobile (un seul fichier `index.html`, données stockées sur l'appareil).
 
-**App en ligne :** https://martisthenic.github.io/antiscroll/
+**App en ligne :** https://martisthenic.github.io/Antiscroll/
 
 ## Contenu
 - `index.html` : l'application (à installer sur l'écran d'accueil depuis Safari → Partager → « Sur l'écran d'accueil »).
