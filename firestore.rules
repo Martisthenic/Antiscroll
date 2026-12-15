@@ -2,10 +2,10 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
-    // Admin = ton compte Google (e-mail vérifié). Remplace l'adresse ci-dessous par la tienne.
+    // Admin = ton compte Google (e-mail vérifié).
     function isAdmin() {
       return signedIn()
-        && request.auth.token.email == 'TON_ADRESSE@gmail.com'
+        && request.auth.token.email == 'martinhuaupro@gmail.com'
         && request.auth.token.email_verified == true;
     }
     function score(v, max) { return v == null || (v is int && v >= 0 && v <= max); }
