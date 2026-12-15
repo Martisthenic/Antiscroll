@@ -1,0 +1,46 @@
+# Génère automatiquement les MP3 TOEIC (edge-tts) à chaque nouveau pack dans packs/,
+# les enregistre dans audio/ puis relance la publication GitHub Pages.
+name: Générer les MP3 TOEIC
+
+on:
+  push:
+    branches: [main]
+    paths: ['packs/**.json', 'generate_audio.py', '.github/workflows/audio.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: audio
+  cancel-in-progress: false
+
+jobs:
+  audio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Installer edge-tts
+        run: pip install edge-tts
+      - name: Générer les MP3 (les fichiers déjà présents sont conservés)
+        run: |
+          for f in packs/*.json; do
+            echo "== $f"
+            python generate_audio.py "$f" --out audio
+          done
+      - name: Enregistrer les MP3 dans le dépôt
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git add audio
+          if git diff --cached --quiet; then echo "Aucun nouveau MP3."; exit 0; fi
+          git commit -m "Audio TOEIC généré automatiquement"
+          git push
+      - name: Republier le site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "Pages pas encore activé : sans effet."

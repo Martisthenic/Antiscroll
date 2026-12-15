@@ -1,0 +1,2227 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0A0B0E">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Antiscroll">
+<meta name="format-detection" content="telephone=no">
+<title>Antiscroll · TAGE MAGE & TOEIC</title>
+<style>
+:root{
+  --bg:#0A0B0E;--bg2:#0F1116;--card:#14161C;--card2:#1A1D25;--card3:#20242E;
+  --line:#242833;--line2:#303644;--tx:#ECEEF3;--tx2:#A3A9B8;--tx3:#6B7180;
+  --ac:#7C6CFF;--ac2:#A99BFF;--acg:rgba(124,108,255,.18);
+  --tm:#8B7CFF;--to:#22D3EE;--ok:#34D399;--okg:rgba(52,211,153,.14);--ko:#FB7185;--kog:rgba(251,113,133,.14);--warn:#FBBF24;
+  --r:16px;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+button:disabled{cursor:default;opacity:.45}
+input,textarea,select{font:inherit;color:var(--tx)}
+.num,.big,.tnum{font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+#app{max-width:560px;margin:0 auto;padding:calc(var(--sat) + 58px) 14px calc(var(--sab) + 84px)}
+/* Header */
+#top{position:fixed;top:0;left:0;right:0;z-index:20;padding:calc(var(--sat) + 8px) 14px 8px;background:rgba(10,11,14,.78);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid rgba(255,255,255,.04)}
+#top .in{max-width:532px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.06em;font-size:13px}
+.brand .logo{width:24px;height:24px;border-radius:7px;background:linear-gradient(135deg,var(--ac),#4F46E5 60%,var(--to));display:grid;place-items:center;box-shadow:0 0 18px rgba(124,108,255,.45)}
+.brand .logo svg{width:14px;height:14px}
+.brand small{color:var(--tx3);font-weight:600;letter-spacing:.04em;margin-left:2px}
+.hchips{display:flex;align-items:center;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 10px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:12.5px;font-weight:600;white-space:nowrap}
+.chip.hot{color:#FDBA74;border-color:rgba(253,186,116,.25)}
+.icon-btn{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--card);border:1px solid var(--line)}
+.icon-btn svg{width:18px;height:18px}
+.icon-btn.off{color:var(--tx3)}
+/* Tabs */
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(12,13,17,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 6px calc(var(--sab) + 6px)}
+#tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+#tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;font-size:10.5px;font-weight:600;color:var(--tx3);border-radius:12px;position:relative}
+#tabs button svg{width:22px;height:22px}
+#tabs button.on{color:var(--tx)}
+#tabs button.on::after{content:"";position:absolute;top:-7px;width:22px;height:2px;border-radius:2px;background:var(--ac)}
+#tabs .badge{position:absolute;top:2px;left:calc(50% + 6px);min-width:16px;height:16px;padding:0 4px;border-radius:9px;background:var(--ko);color:#fff;font-size:10px;line-height:16px;text-align:center}
+/* Generic */
+h2{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--tx3);font-weight:700;margin:22px 2px 10px}
+h2:first-child{margin-top:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.card+.card{margin-top:10px}
+.muted{color:var(--tx2)}.dim{color:var(--tx3)}
+.row{display:flex;align-items:center;gap:10px}
+.sp{flex:1}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:14px;background:var(--card2);border:1px solid var(--line2);font-weight:650;transition:transform .08s,background .15s}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:var(--ac);border-color:transparent;color:#fff;box-shadow:0 6px 24px -8px rgba(124,108,255,.7)}
+.btn.ghost{background:transparent}
+.btn.sm{min-height:36px;padding:0 12px;border-radius:10px;font-size:13px}
+.btn.full{width:100%}
+.btn.danger{color:var(--ko);border-color:rgba(251,113,133,.3)}
+.tag{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:6px;font-size:11px;font-weight:700;letter-spacing:.03em;background:var(--card3);color:var(--tx2)}
+.tag.tm{background:rgba(139,124,255,.15);color:var(--ac2)}
+.tag.to{background:rgba(34,211,238,.12);color:var(--to)}
+.tag.ok{background:var(--okg);color:var(--ok)}.tag.ko{background:var(--kog);color:var(--ko)}
+.bar{height:6px;border-radius:6px;background:var(--card3);overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--ac),var(--ac2));transition:width .5s}
+/* Home */
+.proj{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.proj .card{padding:14px 14px 12px;position:relative;overflow:hidden}
+.proj .card::before{content:"";position:absolute;inset:-40% -30% auto auto;width:140px;height:140px;border-radius:50%;filter:blur(30px);opacity:.35}
+.proj .tmc::before{background:var(--tm)}.proj .toc::before{background:var(--to)}
+.proj .lbl{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--tx2)}
+.proj .big{font-size:42px;font-weight:750;letter-spacing:-.035em;line-height:1.05;margin-top:6px}
+.proj .big small{font-size:15px;color:var(--tx3);font-weight:600;letter-spacing:0;margin-left:2px}
+.proj .sub{font-size:11.5px;color:var(--tx3);margin-top:4px;min-height:16px}
+.delta{font-size:12px;font-weight:700}.delta.up{color:var(--ok)}.delta.dn{color:var(--ko)}
+.cta{width:100%;margin-top:12px;border-radius:20px;padding:18px 18px;text-align:left;background:radial-gradient(120% 140% at 0% 0%,#8D7DFF 0%,#5B4BF0 45%,#3B2FC0 100%);color:#fff;box-shadow:0 14px 40px -14px rgba(124,108,255,.75),inset 0 1px 0 rgba(255,255,255,.22);display:flex;align-items:center;gap:14px;transition:transform .1s}
+.cta:active{transform:scale(.98)}
+.cta .bolt{width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.16);display:grid;place-items:center;flex:none}
+.cta .bolt svg{width:26px;height:26px}
+.cta b{display:block;font-size:19px;letter-spacing:-.01em}
+.cta span{font-size:13px;opacity:.85}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 10px 9px}
+.kpi .v{font-size:22px;font-weight:750;letter-spacing:-.02em}
+.kpi .k{font-size:11px;color:var(--tx3);font-weight:600}
+.lvl{margin-top:10px}
+.lvl .row{font-size:12.5px;color:var(--tx2);margin-bottom:6px}
+.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.qbtn{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 10px;text-align:left;min-height:74px;display:flex;flex-direction:column;justify-content:space-between;transition:transform .08s}
+.qbtn:active{transform:scale(.97)}
+.qbtn b{font-size:13.5px;line-height:1.2}
+.qbtn small{font-size:11px;color:var(--tx3)}
+.qbtn .acc{font-size:11.5px;font-weight:700;white-space:nowrap}
+.qbtn small{white-space:nowrap}
+.next-ms{display:flex;gap:12px;align-items:center}
+.ms-ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:var(--card3);flex:none}
+/* Train */
+.sub-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.st{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:left;min-height:86px;display:flex;flex-direction:column;gap:4px;transition:transform .08s}
+.st:active{transform:scale(.97)}
+.st b{font-size:14px}
+.st small{font-size:11.5px;color:var(--tx3)}
+.st .ft{margin-top:auto;display:flex;justify-content:space-between;font-size:11.5px;color:var(--tx2)}
+.fmt{font-size:12px;color:var(--tx2);margin:-4px 2px 10px}
+.seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{height:30px;padding:0 12px;border-radius:8px;font-size:13px;font-weight:650;color:var(--tx2)}
+.seg button.on{background:var(--card3);color:var(--tx)}
+/* Carnet */
+.err{display:flex;gap:12px;align-items:flex-start}
+.err .t{font-size:13.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.err .trap{font-size:12px;color:var(--warn);margin-top:4px}
+.gauge{display:flex;gap:3px;margin-top:8px}
+.gauge i{width:22px;height:5px;border-radius:3px;background:var(--card3)}
+.gauge i.on{background:var(--ok)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;height:30px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:12.5px;font-weight:600;color:var(--tx2)}
+.chips button.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+.empty{text-align:center;padding:28px 16px;color:var(--tx3)}
+.empty b{display:block;color:var(--tx);font-size:16px;margin-bottom:4px}
+/* Stats */
+.chart{width:100%;height:auto;display:block}
+.mx-row{display:grid;grid-template-columns:1fr 70px 62px;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.mx-row:last-child{border-bottom:0}
+.mx-row .n{font-size:13.5px;font-weight:600}
+.mx-row .n small{display:block;font-size:11px;color:var(--tx3);font-weight:500}
+.mx-row .a,.mx-row .s{text-align:right;font-size:13px;font-weight:700}
+.mx-row.prio .n{color:var(--warn)}
+.prio-tag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.05em;color:#111;background:var(--warn);border-radius:5px;padding:1px 5px;margin-left:6px;vertical-align:1px}
+.ms-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ms{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px;display:flex;gap:10px;align-items:center;opacity:.5}
+.ms.on{opacity:1;border-color:rgba(124,108,255,.45);background:linear-gradient(180deg,rgba(124,108,255,.12),var(--card))}
+.ms .ic{font-size:20px;width:34px;height:34px;border-radius:10px;background:var(--card3);display:grid;place-items:center;flex:none;filter:grayscale(1)}
+.ms.on .ic{filter:none}
+.ms b{font-size:12.5px;line-height:1.2;display:block}
+.ms small{font-size:10.5px;color:var(--tx3);line-height:1.25;display:block;margin-top:2px}
+.hist{font-size:13px}
+.hist .row{padding:8px 0;border-bottom:1px solid var(--line)}
+.hist .row:last-child{border-bottom:0}
+/* More */
+textarea{width:100%;min-height:150px;background:var(--bg2);border:1px solid var(--line2);border-radius:12px;padding:10px;font:12.5px/1.45 var(--mono);resize:vertical}
+pre{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px;font:11.5px/1.45 var(--mono);overflow-x:auto;white-space:pre;color:var(--tx2);margin:8px 0 0}
+details.sch{border-top:1px solid var(--line);padding:10px 0}
+details.sch summary{font-weight:650;font-size:13.5px;list-style:none;display:flex;justify-content:space-between;cursor:pointer}
+details.sch summary::-webkit-details-marker{display:none}
+details.sch summary::after{content:"+";color:var(--tx3)}
+details.sch[open] summary::after{content:"−"}
+.res{font-size:13px;margin-top:10px;line-height:1.5}
+.res .e{color:var(--ko);font-size:12px}
+/* Session */
+#session{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;height:100vh;height:100dvh}
+.s-top{padding:calc(var(--sat) + 8px) 12px 8px;display:flex;align-items:center;gap:10px;max-width:560px;width:100%;margin:0 auto}
+.s-prog{flex:1}
+.s-prog-txt{font-size:12px;color:var(--tx2);font-weight:650;display:flex;justify-content:space-between;margin-bottom:5px}
+.s-prog-bar{height:4px;border-radius:4px;background:var(--card3);overflow:hidden}
+.s-prog-bar i{display:block;height:100%;background:var(--ac);transition:width .3s}
+.s-timer{font:700 15px/1 var(--mono);min-width:58px;text-align:right}
+.s-timer.low{color:var(--ko)}
+.pace{height:3px;background:transparent;max-width:560px;width:100%;margin:0 auto;padding:0 12px}
+.pace i{display:block;height:3px;border-radius:3px;width:0;background:var(--ok);opacity:.85;transition:background .3s}
+.pace i.warn{background:var(--warn)}.pace i.late{background:var(--ko)}
+.s-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:12px 14px 20px;max-width:560px;width:100%;margin:0 auto}
+.s-foot{padding:10px 14px calc(var(--sab) + 12px);max-width:560px;width:100%;margin:0 auto;display:flex;gap:10px;border-top:1px solid var(--line);background:var(--bg)}
+.s-foot .btn{flex:1;min-height:54px;font-size:16px}
+.qmeta{display:flex;align-items:center;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.combo{margin-left:auto;font-size:12.5px;font-weight:800;color:var(--warn);opacity:0;transform:scale(.8);transition:.2s}
+.combo.on{opacity:1;transform:scale(1)}
+.combo.pop{animation:pop .35s}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+.qtext{font-size:17px;line-height:1.5;font-weight:520;white-space:pre-wrap;margin:4px 0 14px;letter-spacing:-.005em}
+.qtext.seq{font-family:var(--mono);font-size:16px}
+.cross{display:grid;gap:6px 8px;justify-content:center;margin:2px auto 18px;font:700 17px/1 var(--mono)}
+.cross span{min-width:44px;height:38px;display:grid;place-items:center;border-radius:9px;padding:0 6px}
+.cross span.vt{background:rgba(139,124,255,.13);color:#D6D0FF}
+.cross span.hz{background:rgba(34,211,238,.10);color:#BFF3FB}
+.cross span.q{background:var(--ac);color:#fff;box-shadow:0 0 18px rgba(124,108,255,.5)}
+.passage{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:12px}
+.passage summary{padding:11px 13px;font-size:13px;font-weight:650;color:var(--tx2);list-style:none;display:flex;justify-content:space-between}
+.passage summary::-webkit-details-marker{display:none}
+.passage summary::after{content:"Afficher";color:var(--ac2);font-weight:600}
+.passage[open] summary::after{content:"Masquer"}
+.passage .ptxt{padding:0 13px 13px;font-size:14.5px;line-height:1.6;white-space:pre-wrap;color:#D9DCE4}
+.chs{display:flex;flex-direction:column;gap:8px}
+.ch{display:flex;align-items:flex-start;gap:12px;width:100%;text-align:left;padding:13px 13px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);font-size:15px;line-height:1.4;transition:border-color .12s,background .12s,transform .08s;user-select:none;-webkit-user-select:none}
+.ch:active{transform:scale(.985)}
+.ch .L{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:13px;font-weight:800;background:var(--card3);color:var(--tx2);margin-top:-1px}
+.ch.sel{border-color:var(--ac);background:rgba(124,108,255,.1)}
+.ch.sel .L{background:var(--ac);color:#fff}
+.ch.ok{border-color:var(--ok);background:var(--okg)}
+.ch.ok .L{background:var(--ok);color:#06281C}
+.ch.ko{border-color:var(--ko);background:var(--kog)}
+.ch.ko .L{background:var(--ko);color:#3B0A14}
+.ch.fade{opacity:.5}
+.chs.blind{flex-direction:row}
+.chs.blind .ch{justify-content:center;padding:22px 0;font-size:22px}
+.chs.blind .ch .L{width:40px;height:40px;font-size:18px;border-radius:12px;margin:0}
+.chs.blind .ch .tx{display:none}
+.tools{display:flex;gap:8px;margin-top:12px;align-items:center}
+.tool{height:34px;padding:0 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:12.5px;font-weight:650;color:var(--tx2);display:inline-flex;align-items:center;gap:6px}
+.tool.on{color:var(--tx);border-color:var(--line2);background:var(--card2)}
+.pad{margin-top:10px;background:#0D0F13;border:1px solid var(--line2);border-radius:14px;overflow:hidden;position:relative}
+.pad canvas{display:block;width:100%;height:240px;touch-action:none;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:18px 18px}
+.pad .pad-bar{position:absolute;top:6px;right:6px;display:flex;gap:6px}
+.fb{margin-top:14px;border-radius:14px;padding:13px;font-size:14px;line-height:1.5;border:1px solid var(--line);background:var(--card)}
+.fb.ok{border-color:rgba(52,211,153,.35)}
+.fb.ko{border-color:rgba(251,113,133,.35)}
+.fb .h{font-weight:800;margin-bottom:4px}
+.fb.ok .h{color:var(--ok)}.fb.ko .h{color:var(--ko)}
+.fb .trap{color:var(--warn);font-weight:650;margin:4px 0}
+.fb .ex{white-space:pre-wrap;color:var(--tx2)}
+.lis{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;margin-bottom:12px}
+.lis-play{height:48px;padding:0 16px;border-radius:12px;background:var(--to);color:#062A31;font-weight:800;display:inline-flex;align-items:center;gap:8px}
+.lis-play.pulse{animation:pulse 1.2s infinite}
+.lis-play.playing{background:var(--card3);color:var(--to)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(34,211,238,.55)}100%{box-shadow:0 0 0 14px rgba(34,211,238,0)}}
+.lis-meta{font-size:11.5px;color:var(--tx3);line-height:1.3;flex:1}
+.wave{display:inline-flex;gap:2px;align-items:center;height:16px}
+.wave i{width:3px;background:currentColor;border-radius:2px;animation:wv .9s infinite ease-in-out}
+.wave i:nth-child(2){animation-delay:.15s}.wave i:nth-child(3){animation-delay:.3s}.wave i:nth-child(4){animation-delay:.45s}
+@keyframes wv{0%,100%{height:4px}50%{height:16px}}
+.cd{display:flex;align-items:center;gap:12px;background:rgba(34,211,238,.08);border:1px solid rgba(34,211,238,.3);border-radius:14px;padding:10px 12px;margin-bottom:12px}
+.cd .n{font:800 30px/1 var(--mono);color:var(--to);min-width:36px;text-align:center}
+.cd .t{font-size:13px;color:var(--tx2)}
+.gq{margin-bottom:18px}
+.gq .qtext{font-size:15.5px;margin-bottom:10px}
+.gq .chs .ch{padding:11px 12px;font-size:14.5px}
+.blind-h{text-align:center;color:var(--tx2);font-size:14px;margin:6px 0 14px}
+.blind-h b{display:block;color:var(--tx);font-size:18px;margin-bottom:4px}
+.transcript{font-size:13.5px;line-height:1.55;color:var(--tx2);white-space:pre-wrap;margin-top:8px}
+.transcript b{color:var(--tx)}
+#flash{position:fixed;inset:0;pointer-events:none;z-index:60;opacity:0;transition:opacity .25s}
+#flash.ok{background:radial-gradient(circle at 50% 70%,rgba(52,211,153,.22),transparent 60%);opacity:1;transition:none}
+#flash.ko{background:radial-gradient(circle at 50% 70%,rgba(251,113,133,.22),transparent 60%);opacity:1;transition:none}
+/* End */
+.end-hero{text-align:center;padding:10px 0 4px}
+.end-hero .k{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--tx3);font-weight:700}
+.end-hero .sc{font-size:56px;font-weight:800;letter-spacing:-.04em;line-height:1.05;margin:6px 0}
+.end-hero .sc small{font-size:22px;color:var(--tx3)}
+.end-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.end-stats .kpi{text-align:center}
+.dl{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.dl:last-child{border-bottom:0}
+.dl .v{font-weight:800;font-variant-numeric:tabular-nums}
+.corr{border-left:3px solid var(--line2);padding:2px 0 2px 12px;margin:14px 0}
+.corr.ok{border-left-color:var(--ok)}.corr.ko{border-left-color:var(--ko)}
+.corr .q{font-size:14px;line-height:1.45;white-space:pre-wrap;margin:4px 0 6px}
+.corr .a{font-size:13px;line-height:1.5}
+.corr .trap{font-size:12.5px;color:var(--warn);font-weight:650;margin-top:4px}
+.corr .ex{font-size:12.5px;color:var(--tx2);margin-top:4px;white-space:pre-wrap}
+/* Toasts */
+#toasts{position:fixed;left:0;right:0;top:calc(var(--sat) + 10px);z-index:80;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;padding:0 14px}
+.toast{max-width:440px;width:100%;background:#1A1D25;border:1px solid var(--line2);border-radius:14px;padding:11px 14px;font-size:13.5px;font-weight:600;box-shadow:0 12px 40px -10px rgba(0,0,0,.7);display:flex;gap:10px;align-items:center;animation:tin .3s ease-out}
+.toast.ms{border-color:rgba(124,108,255,.6);background:linear-gradient(135deg,#2A2550,#1A1D25)}
+.toast .ic{font-size:22px}
+.toast small{display:block;font-weight:500;color:var(--tx2);font-size:12px}
+@keyframes tin{from{transform:translateY(-12px);opacity:0}to{transform:none;opacity:1}}
+.fade-out{opacity:0;transition:opacity .4s}
+@media (min-width:600px){.proj .big{font-size:48px}}
+</style>
+</head>
+<body>
+<header id="top"><div class="in">
+  <div class="brand"><span class="logo"><svg viewBox="0 0 24 24" fill="#fff"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span>ANTISCROLL<small>TM·TOEIC</small></div>
+  <div class="hchips">
+    <span class="chip" id="hStreak">🔥 0</span>
+    <span class="chip" id="hLvl">Niv. 1</span>
+    <button class="icon-btn" id="btnMute" aria-label="Couper le son"></button>
+  </div>
+</div></header>
+
+<div id="app">
+  <section class="view" id="v-home"></section>
+  <section class="view" id="v-train" hidden></section>
+  <section class="view" id="v-carnet" hidden></section>
+  <section class="view" id="v-stats" hidden></section>
+  <section class="view" id="v-more" hidden></section>
+</div>
+
+<nav id="tabs"><div class="in">
+  <button data-tab="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Accueil</button>
+  <button data-tab="train"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>Sprint</button>
+  <button data-tab="carnet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/></svg>Pièges<span class="badge" id="tabBadge" hidden></span></button>
+  <button data-tab="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16M8 15l4-5 3 3 5-6"/></svg>Stats</button>
+  <button data-tab="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg>Données</button>
+</div></nav>
+
+<div id="session" hidden>
+  <div class="s-top">
+    <button class="icon-btn" id="sQuit" aria-label="Quitter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div class="s-prog"><div class="s-prog-txt"><span id="sLabel"></span><span id="sProgTxt"></span></div><div class="s-prog-bar"><i id="sProgBar"></i></div></div>
+    <div class="s-timer" id="sTimer">0:00</div>
+  </div>
+  <div class="pace"><i id="sPace"></i></div>
+  <div class="s-body" id="sBody"></div>
+  <div class="s-foot" id="sFoot"></div>
+</div>
+<div id="flash"></div>
+<div id="toasts"></div>
+
+<script>
+/* ==========================================================================
+   GÉNÉRATEURS DÉTERMINISTES — TAGE MAGE Calcul / Conditions minimales / Logique
+   Chaque réponse est calculée (jamais saisie à la main). Chaque distracteur
+   correspond à une erreur classique et porte le nom du piège associé.
+   ========================================================================== */
+const GEN = (() => {
+  'use strict';
+  const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const gid = p => p + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  const MINUS = '−', NB = ' ';
+
+  // Nombre au format français : virgule décimale, espace fine des milliers, vrai signe moins.
+  function fr(x, maxDec = 2) {
+    const m = Math.pow(10, maxDec);
+    const r = Math.round(x * m) / m;
+    let s = Math.abs(r).toFixed(maxDec);
+    if (maxDec > 0) s = s.replace(/\.?0+$/, '');
+    let [i, d] = s.split('.');
+    i = i.replace(/\B(?=(\d{3})+(?!\d))/g, NB);
+    return (r < 0 ? MINUS : '') + i + (d ? ',' + d : '');
+  }
+  const pct = (x, dec = 1) => (Math.round(x * 10) / 10 > 0 ? '+' : '') + fr(x, dec) + NB + '%';
+  const upct = (x, dec = 1) => fr(x, dec) + NB + '%';
+  function dur(min) {
+    min = Math.round(min);
+    if (min <= 0) return null;
+    const h = Math.floor(min / 60), m = min % 60;
+    if (h === 0) return m + NB + 'min';
+    if (m === 0) return h + NB + 'h';
+    return h + NB + 'h' + NB + String(m).padStart(2, '0');
+  }
+  const L = r => String.fromCharCode(64 + r); // 1 -> A
+
+  // Construit un QCM : correct = chaîne ; ds = [{s, trap}] ; fill = distracteurs de secours.
+  function mk(cat, text, correct, ds, o = {}) {
+    const n = o.n || 5;
+    const seen = new Set([correct]);
+    const out = [];
+    for (const d of ds.concat(o.fill || [])) {
+      if (out.length >= n - 1) break;
+      if (d && d.s != null && d.s !== '' && !seen.has(d.s)) { seen.add(d.s); out.push(d); }
+    }
+    if (out.length < n - 1) throw new Error('distracteurs insuffisants (' + cat + ')');
+    let items = [{ s: correct, trap: null, ok: true }].concat(out);
+    if (!o.noShuffle) items = shuffle(items);
+    return {
+      id: gid(cat), cat, gen: true, text, choices: items.map(x => x.s),
+      answer: items.findIndex(x => x.ok), traps: items.map(x => x.trap),
+      trap: o.trap || out[0].trap, explain: o.explain || ''
+    };
+  }
+  // Distracteurs « voisins » génériques (erreur de calcul / d'arrondi)
+  const near = (v, steps, fmt, trap = 'Erreur de calcul') =>
+    steps.map(st => v + st).filter(x => x > 0).map(x => ({ s: fmt(x), trap }));
+
+  /* ------------------------------- CALCUL -------------------------------- */
+  const CALC = {
+    pctSucc() {
+      const [a, b] = pick([[20, 25], [25, 20], [10, 10], [20, 20], [50, 50], [30, 20], [40, 25], [25, 40], [60, 25], [20, 10], [10, 20], [50, 20], [15, 20], [80, 50]]);
+      const ctx = pick([
+        ['Le prix d’un ordinateur', 'augmente', 'baisse'],
+        ['Le cours d’une action', 'progresse', 'recule'],
+        ['Le chiffre d’affaires d’une PME', 'augmente', 'diminue'],
+        ['Le nombre d’abonnés d’une newsletter', 'augmente', 'diminue']]);
+      const up = Math.random() < 0.5;
+      const t1 = up ? a : -b, t2 = up ? -b : a;
+      const c1 = 100 + t1, c2 = 100 + t2;
+      const net = (c1 * c2 - 10000) / 100; // exact (paires choisies)
+      const P = c1 * c2 / 10000;
+      const verb = t => (t > 0 ? ctx[1] : ctx[2]) + ' de ' + Math.abs(t) + NB + '%';
+      const text = `${ctx[0]} ${verb(t1)}, puis ${verb(t2)}. Quelle est sa variation globale ?`;
+      return mk('tm_calc', text, pct(net), [
+        { s: pct(t1 + t2), trap: 'Additionner les taux au lieu de multiplier les coefficients multiplicateurs' },
+        { s: pct(t1 + t2 - t1 * t2 / 100), trap: 'Terme croisé (t₁ × t₂ / 100) pris avec le mauvais signe' },
+        { s: pct((P - 1) / P * 100), trap: 'Rapporter la variation à la valeur finale au lieu de la valeur initiale' },
+        { s: pct(-net), trap: 'Variation lue à l’envers (hausse et baisse inversées)' }
+      ], {
+        fill: [-2, 2, 5, -5, 3].map(st => ({ s: pct(net + st), trap: 'Erreur de calcul' })),
+        explain: `Coefficients multiplicateurs : ${fr(c1 / 100)} × ${fr(c2 / 100)} = ${fr(P, 4)}, soit ${pct(net)}. Les pourcentages successifs ne s’additionnent pas : le second s’applique à une valeur déjà modifiée.`
+      });
+    },
+    pctBack() {
+      const a = pick([20, 25, 50, 60, 75, 80, 100, 150]);
+      const c = 100 * a / (100 + a);
+      const f = v => upct(v);
+      const ds = [{ s: f(a), trap: 'Croire qu’une baisse du même taux annule la hausse' },
+        { s: f(a / 2), trap: 'Diviser le taux de hausse par deux' }];
+      if (a < 100) ds.push({ s: f(100 * a / (100 - a)), trap: 'Rapporter l’écart à la mauvaise base (100 − t au lieu de 100 + t)' });
+      return mk('tm_calc', `Après une hausse de ${a}${NB}%, de quel pourcentage faut-il baisser le nouveau prix pour revenir au prix initial ? (arrondi au dixième)`, f(c), ds, {
+        fill: near(c, [-5, 5, -2.5, 2.5, 10], f),
+        explain: `Il faut multiplier par 1 / ${fr(1 + a / 100)} = ${fr(100 / (100 + a), 4)}. Baisse = ${a} / ${100 + a} ≈ ${fr(c, 1)}${NB}%. Une hausse et une baisse du même taux ne se compensent jamais.`
+      });
+    },
+    speedCatch() {
+      let v1 = 60, dv = 20, d = 30, t = 90;
+      for (let k = 0; k < 300; k++) {
+        const V = pick([40, 45, 50, 60, 72, 80, 90]), DV = pick([10, 12, 15, 20, 24, 30, 40]), D = pick([15, 20, 30, 40, 45, 60]);
+        const T = V * D / DV;
+        if (Number.isInteger(T) && T >= 20 && T <= 240) { v1 = V; dv = DV; d = D; t = T; break; }
+      }
+      const v2 = v1 + dv, head = v1 * d / 60;
+      const who = pick([['un camion', 'une voiture'], ['un cycliste', 'un scooter'], ['un train de marchandises', 'un TER']]);
+      const text = `${who[0][0].toUpperCase() + who[0].slice(1)} part d’une gare à ${v1}${NB}km/h. ${d}${NB}min plus tard, ${who[1]} part du même point, sur le même trajet, à ${v2}${NB}km/h. Combien de temps après son propre départ ${who[1]} rattrape-t-il ${who[0]} ?`;
+      return mk('tm_calc', text, dur(t), [
+        { s: dur(v1 * d / v2), trap: 'Diviser l’avance par la vitesse du poursuivant au lieu de la vitesse relative' },
+        { s: dur(v1 * d / (v1 + v2)), trap: 'Additionner les vitesses (confusion avec un croisement)' },
+        { s: dur(t + d), trap: 'Mesurer la durée depuis le départ du premier mobile' },
+        { s: dur(Math.abs(t - d)), trap: 'Retrancher le retard à tort' }
+      ], {
+        fill: near(t, [15, -15, 30, 10, -10], dur),
+        explain: `Avance prise : ${v1} × ${d}/60 = ${fr(head)} km. Vitesse de rapprochement : ${v2} − ${v1} = ${dv} km/h. Durée : ${fr(head)} / ${dv} = ${fr(t / 60, 3)} h = ${dur(t)}.`
+      });
+    },
+    speedMean() {
+      let [v1, v2] = pick([[40, 60], [30, 60], [60, 90], [45, 90], [20, 30], [60, 120], [50, 75], [80, 120], [30, 70], [100, 150], [70, 105]]);
+      if (Math.random() < 0.5) [v1, v2] = [v2, v1];
+      const hm = 2 * v1 * v2 / (v1 + v2);
+      const f = v => fr(v, 1) + NB + 'km/h';
+      const ctx = pick(['Un livreur fait l’aller', 'Une navette effectue l’aller', 'Un cycliste parcourt l’aller']);
+      return mk('tm_calc', `${ctx} d’un trajet à ${v1}${NB}km/h et le retour, par la même route, à ${v2}${NB}km/h. Quelle est sa vitesse moyenne sur l’aller-retour ?`, f(hm), [
+        { s: f((v1 + v2) / 2), trap: 'Moyenne arithmétique des vitesses (les durées aller et retour diffèrent)' },
+        { s: f(v1 * v2 / (v1 + v2)), trap: 'Oublier le facteur 2 (distance totale = 2d)' },
+        { s: f(Math.abs(v2 - v1)), trap: 'Soustraire les vitesses' }
+      ], {
+        fill: near(hm, [4, -4, 6, -6, 2], f),
+        explain: `Sur une distance d : temps total = d/${v1} + d/${v2}. Vitesse moyenne = 2d / temps = 2 × ${v1} × ${v2} / (${v1} + ${v2}) = ${fr(hm)} km/h (moyenne harmonique, toujours inférieure à la moyenne arithmétique).`
+      });
+    },
+    ratio() {
+      const [p, q] = pick([[2, 3], [3, 5], [2, 5], [3, 7], [4, 5], [5, 7], [1, 4], [3, 4], [4, 7], [5, 8]]);
+      const k = ri(Math.max(2, Math.ceil(40 / (p + q))), Math.floor(240 / (p + q)));
+      const N = (p + q) * k;
+      const c = pick([
+        { a: 'cadres', b: 'non-cadres', w: 'Une entreprise compte', u: 'salariés' },
+        { a: 'alternants', b: 'étudiants en formation initiale', w: 'Une promotion compte', u: 'étudiants' },
+        { a: 'vélos électriques', b: 'vélos classiques', w: 'Une flotte de location compte', u: 'vélos' }]);
+      const f = v => fr(v, 1);
+      return mk('tm_calc', `${c.w} ${N} ${c.u}. Le rapport ${c.a} / ${c.b} est de ${p}/${q}. Combien y a-t-il de ${c.a} ?`, f(p * k), [
+        { s: f(N * p / q), trap: 'Appliquer le rapport p/q au total au lieu de p/(p + q)' },
+        { s: f(q * k), trap: 'Confondre les deux groupes' },
+        { s: f(k), trap: 'S’arrêter à la valeur d’une part' },
+        { s: f(Math.abs(q - p) * k), trap: 'Calculer l’écart entre les groupes' }
+      ], {
+        fill: near(p * k, [k, -k, 2, -2, 5], f),
+        explain: `${p} + ${q} = ${p + q} parts ; une part = ${N} / ${p + q} = ${k}. ${c.a[0].toUpperCase() + c.a.slice(1)} : ${p} × ${k} = ${p * k}.`
+      });
+    },
+    wavg() {
+      const f = v => fr(v, 1);
+      if (Math.random() < 0.5) {
+        let n1, n2, m1, m2, tot, N;
+        for (let k = 0; k < 500; k++) {
+          n1 = ri(8, 30); n2 = ri(8, 30); m1 = ri(7, 16); m2 = ri(7, 16);
+          if (n1 === n2 || Math.abs(m1 - m2) < 2) continue;
+          tot = n1 * m1 + n2 * m2; N = n1 + n2;
+          if ((tot * 10) % N === 0) break;
+        }
+        if ((tot * 10) % N !== 0) { n1 = 10; n2 = 30; m1 = 14; m2 = 10; tot = 440; N = 40; }
+        const mean = tot / N;
+        return mk('tm_calc', `Le groupe A (${n1} étudiants) a obtenu ${m1} de moyenne et le groupe B (${n2} étudiants) ${m2}. Quelle est la moyenne de l’ensemble des étudiants ?`, f(mean), [
+          { s: f((m1 + m2) / 2), trap: 'Moyenne simple sans pondérer par les effectifs' },
+          { s: f((n2 * m1 + n1 * m2) / N), trap: 'Effectifs associés aux mauvaises moyennes' }
+        ], {
+          fill: near(mean, [0.5, -0.5, 1, -1, 1.5], f),
+          explain: `Moyenne pondérée = (${n1} × ${m1} + ${n2} × ${m2}) / (${n1} + ${n2}) = ${tot} / ${N} = ${fr(mean, 2)}.`
+        });
+      }
+      let C1, c, m, M, x;
+      for (let k = 0; k < 500; k++) {
+        C1 = pick([4, 5, 6, 8, 10]); c = pick([2, 3, 4]); m = ri(8, 13); M = m + ri(1, 3);
+        x = (M * (C1 + c) - m * C1) / c;
+        if (Number.isInteger(x) && x >= 0 && x <= 20) break;
+      }
+      if (!(Number.isInteger(x) && x <= 20)) { C1 = 6; c = 2; m = 10; M = 12; x = 18; }
+      return mk('tm_calc', `Un étudiant a ${m} de moyenne sur des épreuves totalisant ${C1} coefficients. Quelle note doit-il obtenir à l’examen final (coefficient ${c}) pour terminer avec ${M} de moyenne ?`, f(x), [
+        { s: f(2 * M - m), trap: 'Oublier les coefficients (faire comme si l’examen pesait autant que le reste)' },
+        { s: f(M * (C1 + c) - m * C1), trap: 'Oublier de diviser par le coefficient de l’examen' },
+        { s: f((M * (C1 + c) - m * C1) / (C1 + c)), trap: 'Diviser par le total des coefficients' }
+      ], {
+        fill: near(x, [1, -1, 2, -2, 0.5], f),
+        explain: `Total visé : ${M} × (${C1} + ${c}) = ${M * (C1 + c)} points. Déjà acquis : ${m} × ${C1} = ${m * C1}. Il manque ${M * (C1 + c) - m * C1} points, à diviser par ${c} : ${fr(x)}.`
+      });
+    },
+    eqAge() {
+      let s = 6, a = 4, b = 2, k = 12;
+      for (let i = 0; i < 500; i++) {
+        const S = ri(4, 15), A = pick([3, 4, 5, 6]), B = pick([2, 3]);
+        if (B >= A) continue;
+        const K = S * (A - B) / (B - 1);
+        if (Number.isInteger(K) && K >= 2 && K <= 30) { s = S; a = A; b = B; k = K; break; }
+      }
+      const f = v => fr(v, 1) + NB + 'ans';
+      const who = pick(['Un père', 'Une mère']);
+      return mk('tm_calc', `${who} a aujourd’hui ${a} fois l’âge de son fils. Dans ${k} ans, ${who === 'Un père' ? 'il' : 'elle'} n’aura plus que ${b} fois l’âge de son fils. Quel est l’âge actuel du fils ?`, f(s), [
+        { s: f(s + k), trap: `Donner l’âge du fils dans ${k} ans` },
+        { s: f(a * s), trap: 'Donner l’âge du parent au lieu de celui du fils' },
+        { s: f(b * k / (a - b)), trap: `Oublier d’ajouter ${k} ans à l’âge du parent dans l’équation` }
+      ], {
+        fill: near(s, [1, -1, 2, -2, 3], f),
+        explain: `Soit f l’âge du fils : ${a}f + ${k} = ${b}(f + ${k}) ⇒ ${a - b}f = ${k * (b - 1)} ⇒ f = ${s} ans.`
+      });
+    },
+    work() {
+      const pairs = [[3, 6], [4, 12], [6, 12], [10, 15], [12, 24], [20, 30], [5, 20], [2, 3], [4, 6], [6, 9], [2, 6], [5, 15], [8, 12]];
+      const [a, b] = pick(pairs);
+      const T = 60 * a * b / (a + b); // minutes (entier par construction)
+      const ctx = pick([
+        ['Un robinet remplit une cuve', 'un second robinet', 'ouverts ensemble', 'remplir la cuve', 'au second robinet seul'],
+        ['Une imprimante traite une commande', 'une seconde imprimante', 'travaillant ensemble', 'traiter la commande', 'à la seconde imprimante seule'],
+        ['Une équipe réalise un audit', 'une seconde équipe', 'travaillant ensemble', 'réaliser l’audit', 'à la seconde équipe seule']]);
+      if (Math.random() < 0.55) {
+        return mk('tm_calc', `${ctx[0]} en ${a}${NB}h, ${ctx[1]} en ${b}${NB}h. ${ctx[2][0].toUpperCase() + ctx[2].slice(1)}, combien de temps leur faut-il pour ${ctx[3]} ?`, dur(T), [
+          { s: dur(60 * (a + b) / 2), trap: 'Faire la moyenne des durées au lieu d’additionner les débits' },
+          { s: dur(60 * (a + b)), trap: 'Additionner les durées au lieu des débits' },
+          { s: dur(60 * Math.min(a, b) / 2), trap: 'Diviser par 2 la durée du plus rapide' },
+          { s: dur(60 * Math.abs(b - a)), trap: 'Soustraire les durées' }
+        ], {
+          fill: near(T, [15, -15, 30, -30, 45], dur),
+          explain: `Débits : 1/${a} + 1/${b} = ${a + b}/${a * b} de tâche par heure. Durée = ${a * b}/${a + b} h = ${fr(a * b / (a + b), 3)} h = ${dur(T)}.`
+        });
+      }
+      // Variante inverse : on connaît la durée commune et celle de A, on cherche B.
+      const f = v => dur(v);
+      return mk('tm_calc', `${ctx[0]} en ${a}${NB}h. ${ctx[2][0].toUpperCase() + ctx[2].slice(1)} avec ${ctx[1]}, il faut ${dur(T)} pour ${ctx[3]}. Combien de temps faudrait-il ${ctx[4]} ?`, f(60 * b), [
+        { s: f(60 * a - T), trap: 'Soustraire les durées au lieu des débits' },
+        { s: f(60 * a + T), trap: 'Additionner les durées' },
+        { s: f(60 * a * (T / 60) / (a + T / 60)), trap: 'Additionner les débits au lieu de les soustraire' },
+        { s: f(2 * T), trap: 'Doubler la durée commune (croire les deux aussi rapides)' }
+      ], {
+        fill: near(60 * b, [60, -60, 120, 30, -30], f),
+        explain: `Débit du second = débit commun − débit du premier = 1/${fr(T / 60, 3)} − 1/${a} = 1/${b} de tâche par heure ⇒ ${b} h. On soustrait les débits, jamais les durées.`
+      });
+    }
+  };
+
+  /* ----------------- LOGIQUE · séries doubles (format FNEGE) ----------------- */
+  // Une série verticale et une série horizontale se croisent sur « ? ». Chaque série
+  // partage une propriété ; la réponse est l'unique proposition qui respecte les deux.
+  // Unicité vérifiée contre TOUTE la bibliothèque de propriétés (pas seulement les 2 tirées).
+  const dg = n => String(n).split('').map(Number);
+  const isPrime = n => { if (n < 2) return false; for (let i = 2; i * i <= n; i++) if (n % i === 0) return false; return true; };
+  const isSq = n => Number.isInteger(Math.sqrt(n));
+  const isCube = n => { const c = Math.round(Math.cbrt(n)); return c * c * c === n; };
+  const NUM_LIB = [];
+  const nP = (name, f, cur) => NUM_LIB.push({ name, f, cur: !!cur });
+  [3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 15, 25].forEach(k => nP(`multiples de ${k}`, n => n % k === 0, k !== 4 && k !== 5));
+  nP('nombres pairs', n => n % 2 === 0);
+  nP('nombres impairs', n => n % 2 === 1);
+  for (let s = 4; s <= 20; s++) nP(`somme des chiffres égale à ${s}`, n => dg(n).reduce((a, b) => a + b, 0) === s, s >= 6 && s <= 16);
+  nP('carrés parfaits', isSq, true);
+  nP('cubes parfaits', isCube);
+  nP('nombres premiers', isPrime, true);
+  nP('palindromes', n => { const s = String(n); return s === s.split('').reverse().join(''); }, true);
+  nP('chiffres strictement croissants', n => dg(n).every((d, i, a) => i === 0 || d > a[i - 1]), true);
+  nP('chiffres strictement décroissants', n => dg(n).every((d, i, a) => i === 0 || d < a[i - 1]), true);
+  nP('chiffres tous pairs', n => dg(n).every(d => d % 2 === 0), true);
+  nP('chiffres tous impairs', n => dg(n).every(d => d % 2 === 1), true);
+  for (let d = 0; d <= 9; d++) nP(`contiennent le chiffre ${d}`, n => String(n).includes(String(d)), d >= 1);
+  for (let d = 0; d <= 9; d++) nP(`se terminent par ${d}`, n => n % 10 === d);
+  nP('commencent et finissent par le même chiffre', n => { const s = String(n); return s[0] === s[s.length - 1]; });
+
+  const ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', VOW = 'AEIOUY';
+  const STRAIGHT = new Set('AEFHIKLMNTVWXYZ'), VSYM = new Set('AHIMOTUVWXY');
+  const rk = c => c.charCodeAt(0) - 64;
+  const LET_LIB = [];
+  const lP = (name, f, cur) => LET_LIB.push({ name, f, cur: !!cur });
+  for (const c of ALPHA) lP(`contiennent la lettre ${c}`, s => s.includes(c), !'QXYWZJK'.includes(c));
+  lP('contiennent une lettre doublée', s => s[0] === s[1] || s[1] === s[2] || s[0] === s[2], true);
+  lP('lettres dans l’ordre alphabétique', s => rk(s[0]) < rk(s[1]) && rk(s[1]) < rk(s[2]), true);
+  lP('lettres dans l’ordre alphabétique inverse', s => rk(s[0]) > rk(s[1]) && rk(s[1]) > rk(s[2]), true);
+  lP('1re et 3e lettres identiques', s => s[0] === s[2]);
+  lP('exactement une voyelle', s => s.split('').filter(c => VOW.includes(c)).length === 1, true);
+  lP('aucune voyelle', s => !s.split('').some(c => VOW.includes(c)), true);
+  lP('commencent par une voyelle', s => VOW.includes(s[0]), true);
+  lP('finissent par une voyelle', s => VOW.includes(s[2]));
+  lP('deux lettres consécutives de l’alphabet côte à côte', s => Math.abs(rk(s[0]) - rk(s[1])) === 1 || Math.abs(rk(s[1]) - rk(s[2])) === 1, true);
+  lP('lettres sans aucune courbe (segments droits)', s => s.split('').every(c => STRAIGHT.has(c)), true);
+  lP('lettres toutes symétriques selon un axe vertical', s => s.split('').every(c => VSYM.has(c)), true);
+
+  let NUM_DOM = null, LET_DOM = null;
+  const numDom = () => NUM_DOM || (NUM_DOM = Array.from({ length: 990 }, (_, i) => i + 10));
+  const letDom = () => {
+    if (LET_DOM) return LET_DOM;
+    LET_DOM = [];
+    for (const a of ALPHA) for (const b of ALPHA) for (const c of ALPHA) LET_DOM.push(a + b + c);
+    return LET_DOM;
+  };
+  const sample = (arr, k) => shuffle(arr).slice(0, k);
+
+  function doubleSeries(kind) {
+    const lib = kind === 'num' ? NUM_LIB : LET_LIB;
+    const cur = lib.filter(p => p.cur);
+    for (let attempt = 0; attempt < 400; attempt++) {
+      let dom = kind === 'num' ? numDom() : letDom();
+      if (kind === 'num') { const max = pick([99, 199, 299, 999]); dom = dom.filter(n => n <= max); }
+      const P = pick(cur), Q = pick(cur);
+      if (P === Q) continue;
+      const both = dom.filter(x => P.f(x) && Q.f(x));
+      const onlyP = dom.filter(x => P.f(x) && !Q.f(x));
+      const onlyQ = dom.filter(x => Q.f(x) && !P.f(x));
+      if (both.length < 1 || onlyP.length < 7 || onlyQ.length < 7) continue;
+      if (kind === 'num' && onlyP.length > 600 && onlyQ.length > 600) continue; // propriétés trop banales
+      const ans = pick(both);
+      const v = sample(onlyP, 6), h = sample(onlyQ, 6);
+      const vShow = v.slice(0, 4), hShow = h.slice(0, 4);
+      const explains = shown => lib.filter(p => shown.every(p.f));
+      const eV = explains(vShow), eH = explains(hShow);
+      const valid = x => eV.some(p => p.f(x)) && eH.some(p => p.f(x));
+      if (!valid(ans)) continue;
+      const neither = sample(dom.filter(x => !P.f(x) && !Q.f(x)), 12);
+      const cand = [
+        ...v.slice(4).map(x => ({ x, trap: `Respecte seulement la verticale (${P.name})` })),
+        ...h.slice(4).map(x => ({ x, trap: `Respecte seulement l’horizontale (${Q.name})` })),
+        ...neither.map(x => ({ x, trap: 'Ne respecte aucune des deux séries' }))
+      ].filter(c => !valid(c.x));
+      const pickD = [], used = new Set([String(ans)]);
+      // priorité : 2 distracteurs « une seule série », puis complément
+      for (const c of cand) { if (pickD.length >= 4) break; if (!used.has(String(c.x)) && (pickD.length < 2 ? /seulement la verticale/.test(c.trap) : true)) { used.add(String(c.x)); pickD.push(c); } }
+      for (const c of cand) { if (pickD.length >= 4) break; if (!used.has(String(c.x))) { used.add(String(c.x)); pickD.push(c); } }
+      if (pickD.length < 4) continue;
+      const vi = ri(0, 4), hi = ri(0, 4);
+      const vCol = vShow.map(String); vCol.splice(vi, 0, '?');
+      const hRow = hShow.map(String); hRow.splice(hi, 0, '?');
+      const noun = kind === 'num' ? 'Quel nombre' : 'Quel groupe de lettres';
+      const text = `${noun} complète les deux séries ?\nVerticale : ${vCol.join(' · ')}\nHorizontale : ${hRow.join(' · ')}`;
+      const q = mk('tm_log', text, String(ans), pickD.map(c => ({ s: String(c.x), trap: c.trap })), {
+        trap: 'Ne vérifier qu’une des deux séries',
+        explain: `Verticale : ${P.name}. Horizontale : ${Q.name}.\n${ans} est la seule proposition qui respecte les deux règles.`
+      });
+      q.cross = { v: vCol, h: hRow, vi, hi };
+      return q;
+    }
+    throw new Error('série double introuvable');
+  }
+  const LOG = { nombres: () => doubleSeries('num'), lettres: () => doubleSeries('let') };
+  // Pour les tests : vérifie qu'une question n'a qu'une seule réponse cohérente avec la bibliothèque.
+  function checkDouble(q) {
+    const isNum = /^Quel nombre/.test(q.text), lib = isNum ? NUM_LIB : LET_LIB;
+    const conv = x => isNum ? Number(x) : x;
+    const vS = q.cross.v.filter(x => x !== '?').map(conv), hS = q.cross.h.filter(x => x !== '?').map(conv);
+    const eV = lib.filter(p => vS.every(p.f)), eH = lib.filter(p => hS.every(p.f));
+    return q.choices.map(c => eV.some(p => p.f(conv(c))) && eH.some(p => p.f(conv(c))));
+  }
+
+  /* ------------------------ CONDITIONS MINIMALES ------------------------- */
+  const CM_CHOICES = [
+    'La condition (1) seule permet de répondre, mais pas la (2) seule.',
+    'La condition (2) seule permet de répondre, mais pas la (1) seule.',
+    'Les deux conditions réunies permettent de répondre, mais aucune seule.',
+    'Chaque condition seule permet de répondre.',
+    'Les deux conditions réunies ne permettent pas de répondre.'];
+  function cmLetter(s1, s2, tog) {
+    if (s1 && s2) return 3; if (s1) return 0; if (s2) return 1; return tog ? 2 : 4;
+  }
+  const CLAIM = [[1, 0, 1], [0, 1, 1], [0, 0, 1], [1, 1, 1], [0, 0, 0]];
+  function cmTraps(s1, s2, tog, trap) {
+    return CLAIM.map(([c1, c2, ct], i) => {
+      if (i === cmLetter(s1, s2, tog)) return null;
+      const r = [];
+      if (c1 && !s1) r.push('(1) jugée suffisante à tort');
+      if (!c1 && s1) r.push('(1) suffisait seule');
+      if (c2 && !s2) r.push('(2) jugée suffisante à tort');
+      if (!c2 && s2) r.push('(2) suffisait seule');
+      if (!s1 && !s2 && !c1 && !c2) {
+        if (ct && !tog) r.push('conditions réunies jugées suffisantes à tort');
+        if (!ct && tog) r.push('combinaison des deux conditions négligée');
+      }
+      return (r.length ? r.join(' · ') + ' — ' : '') + trap;
+    });
+  }
+  const sgnTerm = (k, v, first) => {
+    if (k === 0) return '';
+    const a = Math.abs(k), coef = (a === 1 ? '' : a) + v;
+    if (first) return (k < 0 ? MINUS : '') + coef;
+    return (k < 0 ? ' ' + MINUS + ' ' : ' + ') + coef;
+  };
+  const eqStr = (a, b, c) => `${sgnTerm(a, 'x', true)}${sgnTerm(b, 'y', false)} = ${fr(c)}`;
+
+  const CM = {
+    square() {
+      const a = ri(2, 9), A = a * a, v = pick(['pos', 'neg', 'cube', 'zero']);
+      const r = { q: 'x est un nombre réel. Quelle est la valeur de x ?', c1: `x² = ${A}`, s1: false, e1: `x² = ${A} ⇒ x = ${a} ou x = ${fr(-a)} : deux valeurs.` };
+      if (v === 'pos') Object.assign(r, { c2: 'x > 0', s2: false, e2: 'Aucune valeur précise.', tog: true, et: `x = ±${a} et x > 0 ⇒ x = ${a}.` });
+      if (v === 'neg') Object.assign(r, { c2: 'x < 0', s2: false, e2: 'Aucune valeur précise.', tog: true, et: `x = ±${a} et x < 0 ⇒ x = ${fr(-a)}.` });
+      if (v === 'cube') { const sg = pick([1, -1]); Object.assign(r, { c2: `x³ = ${fr(sg * a * a * a)}`, s2: true, e2: `La fonction cube est bijective : x = ${fr(sg * a)} (une seule valeur).`, tog: true, et: '' }); }
+      if (v === 'zero') Object.assign(r, { c2: `x² = ${a}x`, s2: false, e2: `x² = ${a}x ⇔ x(x − ${a}) = 0 ⇒ x = 0 ou x = ${a}.`, tog: true, et: `Seul x = ${a} vérifie les deux (0² ≠ ${A}).` });
+      r.trap = v === 'zero' ? 'Simplifier par x et oublier la solution x = 0' : 'Oublier la solution négative de x² = k (x = ±√k)';
+      return r;
+    },
+    zero() {
+      const k = ri(2, 9), m = ri(2, 9), v = pick(['neq', 'val', 'sum', 'sq']);
+      const r = { q: 'x et y sont des réels. Quelle est la valeur de y ?', c1: `x·y = ${k}x`, s1: false, e1: `Si x ≠ 0, y = ${k} ; mais si x = 0, y peut prendre n’importe quelle valeur.`, trap: 'Diviser par x sans traiter le cas x = 0' };
+      if (v === 'neq') Object.assign(r, { c2: 'x ≠ 0', s2: false, e2: 'Ne dit rien sur y.', tog: true, et: `x ≠ 0 autorise la division par x : y = ${k}.` });
+      if (v === 'val') Object.assign(r, { c2: `x = ${m}`, s2: false, e2: 'Ne dit rien sur y.', tog: true, et: `${m}y = ${k * m} ⇒ y = ${k}.` });
+      if (v === 'sum') Object.assign(r, { c2: `x + y = ${k + m}`, s2: false, e2: 'Une équation, deux inconnues.', tog: false, et: `Deux solutions : (x = ${m}, y = ${k}) et (x = 0, y = ${k + m}).` });
+      if (v === 'sq') Object.assign(r, { c2: `y² = ${k * k}`, s2: false, e2: `y = ±${k}.`, tog: false, et: `(1) ⇒ x = 0 ou y = ${k}. Avec x = 0, y = ${fr(-k)} reste possible : deux valeurs.` });
+      return r;
+    },
+    redundant() {
+      const x0 = ri(1, 9), y0 = ri(1, 9), a = ri(2, 7), b = ri(2, 7), c = a * x0 + b * y0;
+      const r = { q: 'Quelle est la valeur de x ?', c1: eqStr(a, b, c), s1: false, e1: 'Une équation, deux inconnues : une infinité de couples (x, y).' };
+      if (Math.random() < 0.5) {
+        const kf = pick([2, 3, -1, -2]);
+        Object.assign(r, { c2: eqStr(kf * a, kf * b, kf * c), s2: false, e2: 'Une équation, deux inconnues.', tog: false, et: `(2) = ${fr(kf)} × (1) : c’est la même équation déguisée, toujours une infinité de solutions.`, trap: 'Ne pas voir que les deux équations sont proportionnelles (une seule information)' });
+      } else {
+        let a2, b2; do { a2 = ri(-5, 6); b2 = ri(-5, 6); } while (a2 === 0 || b2 === 0 || a * b2 - a2 * b === 0);
+        Object.assign(r, { c2: eqStr(a2, b2, a2 * x0 + b2 * y0), s2: false, e2: 'Une équation, deux inconnues.', tog: true, et: `Équations non proportionnelles : système à solution unique (x = ${x0}).`, trap: 'Croire qu’une seule équation à deux inconnues suffit' });
+      }
+      return r;
+    },
+    ratio() {
+      const [p, q] = pick([[2, 3], [3, 5], [1, 3], [3, 7], [2, 7], [4, 5]]), k = ri(3, 12), N = (p + q) * k;
+      const g = pick([['femmes', 'hommes', 'salariés', 'L’entreprise compte'], ['alternants', 'étudiants en initial', 'étudiants', 'La promotion compte']]);
+      const v = pick(['pct', 'abs', 'diff']);
+      if (v === 'pct') return { q: `Quel est le pourcentage de ${g[0]} parmi les ${g[2]} ?`, c1: `Il y a ${p} ${g[0]} pour ${q} ${g[1]}.`, s1: true, e1: `Part des ${g[0]} = ${p}/${p + q} ≈ ${fr(100 * p / (p + q), 1)} %, sans connaître l’effectif.`, c2: `${g[3]} ${N} ${g[2]}.`, s2: false, e2: 'L’effectif seul ne donne pas la répartition.', tog: true, et: '', trap: 'Croire qu’un pourcentage exige l’effectif total (un ratio suffit)' };
+      if (v === 'abs') return { q: `Combien y a-t-il de ${g[0]} ?`, c1: `Il y a ${p} ${g[0]} pour ${q} ${g[1]}.`, s1: false, e1: 'Un ratio ne donne qu’une proportion, pas un nombre.', c2: `${g[3]} ${N} ${g[2]}.`, s2: false, e2: 'L’effectif seul ne donne pas la répartition.', tog: true, et: `${N} × ${p}/${p + q} = ${p * k}.`, trap: 'Croire qu’un ratio donne une valeur absolue' };
+      const K = (q - p) * k;
+      return { q: `Quel est le pourcentage de ${g[1]} parmi les ${g[2]} ?`, c1: `Il y a ${K} ${g[1]} de plus que de ${g[0]}.`, s1: false, e1: 'Un écart absolu ne donne pas de proportion.', c2: `${g[3]} ${N} ${g[2]}.`, s2: false, e2: 'L’effectif seul ne donne pas la répartition.', tog: true, et: `Système : a + b = ${N}, b − a = ${K} ⇒ b = ${q * k}, soit ${fr(100 * q / (p + q), 1)} %.`, trap: 'Croire qu’un écart absolu suffit à calculer une proportion' };
+    },
+    parity() {
+      if (Math.random() < 0.25) return { q: 'n et m sont des entiers. n est-il pair ?', c1: 'n + m est pair', s1: false, e1: 'Dépend de la parité de m.', c2: 'm est pair', s2: false, e2: 'Ne dit rien sur n.', tog: true, et: 'n = (n + m) − m : différence de deux pairs ⇒ n pair.', trap: 'Conclure avec une seule condition alors qu’il faut les combiner' };
+      const SUF = [['n² est pair', 'n impair ⇒ n² impair ; donc n² pair ⇒ n pair.'], ['3n est pair', '3 est impair : 3n pair ⇒ n pair.'], ['n + 3 est impair', 'n + 3 impair ⇒ n pair.'], ['5n + 1 est impair', '5n + 1 impair ⇒ 5n pair ⇒ n pair.'], ['n² est impair', 'n² impair ⇒ n impair : on peut répondre (non).'], ['n − 7 est pair', 'n − 7 pair ⇒ n impair : on peut répondre (non).']];
+      const INS = [['2n est pair', '2n est pair pour tout entier n : aucune information.'], ['n(n + 1) est pair', 'Produit de deux entiers consécutifs : toujours pair.'], ['n² + n est pair', 'n² + n = n(n + 1) : toujours pair.'], ['4n + 2 est pair', 'Toujours pair, quel que soit n.']];
+      const combo = pick(['SS', 'SI', 'IS', 'II', 'SI', 'IS']);
+      const take = (pool, avoid) => { let x; do { x = pick(pool); } while (x === avoid); return x; };
+      const a = combo[0] === 'S' ? take(SUF) : take(INS);
+      const b = combo[1] === 'S' ? take(SUF, a) : take(INS, a);
+      return { q: 'n est un entier. n est-il pair ?', c1: a[0], s1: combo[0] === 'S', e1: a[1], c2: b[0], s2: combo[1] === 'S', e2: b[1], tog: combo !== 'II', et: '', trap: combo === 'II' ? 'Une propriété vraie pour tout entier n’apporte aucune information' : combo === 'SS' ? 'Ne pas voir que chaque condition suffit seule' : 'Une propriété toujours vraie n’apporte aucune information' };
+    },
+    speed() {
+      if (Math.random() < 0.5) {
+        let v, t; do { v = pick([12, 15, 18, 20, 24, 30]); t = pick([30, 40, 45, 60, 90, 120, 150]); } while ((v * t) % 60 !== 0);
+        return { q: 'Quelle distance le cycliste a-t-il parcourue ?', c1: `Il a roulé à ${v} km/h de moyenne.`, s1: false, e1: 'Une vitesse sans durée ne donne pas la distance.', c2: `Son trajet a duré ${dur(t)}.`, s2: false, e2: 'Une durée sans vitesse non plus.', tog: true, et: `d = ${v} × ${fr(t / 60, 2)} = ${v * t / 60} km.`, trap: 'Croire qu’une seule grandeur suffit (d = v × t)' };
+      }
+      let h1, h2, w1, w2, mean; do { h1 = pick([1, 2, 3]); h2 = pick([1, 2]); w1 = pick([12, 15, 18, 20]); w2 = pick([16, 20, 24, 30]); mean = (h1 * w1 + h2 * w2) / (h1 + h2); } while (!Number.isInteger(mean) || w1 === w2);
+      return { q: 'Quelle distance le cycliste a-t-il parcourue ?', c1: `Il a roulé ${h1} h à ${w1} km/h puis ${h2} h à ${w2} km/h.`, s1: true, e1: `d = ${h1} × ${w1} + ${h2} × ${w2} = ${h1 * w1 + h2 * w2} km.`, c2: `Sa vitesse moyenne a été de ${mean} km/h.`, s2: false, e2: 'Sans la durée, une vitesse moyenne ne donne pas la distance.', tog: true, et: '', trap: 'Croire qu’une vitesse moyenne seule donne la distance' };
+    },
+    linear() {
+      const x = ri(-6, 9), a = ri(2, 7), b = ri(1, 12), k = ri(2, 5), m = ri(1, 9);
+      const e1 = eqStr(a, 0, 0).replace(' = 0', '') + ' + ' + b + ' = ' + fr(a * x + b);
+      const e2 = `${k}x ${MINUS} ${m} = ${fr(k * x - m)}`;
+      const v = pick(['D', 'D', 'A', 'int']);
+      const q = 'x est un nombre réel. Quelle est la valeur de x ?';
+      if (v === 'D') return { q, c1: e1, s1: true, e1: `Équation du 1er degré : x = ${fr(x)}.`, c2: e2, s2: true, e2: `Équation du 1er degré : x = ${fr(x)}.`, tog: true, et: '', trap: 'Combiner inutilement : chaque équation à une inconnue suffit seule' };
+      if (v === 'A') return { q, c1: e1, s1: true, e1: `x = ${fr(x)}.`, c2: x >= 0 ? 'x ≥ ' + fr(x - ri(1, 3)) : 'x ≤ ' + fr(x + ri(1, 3)), s2: false, e2: 'Une inégalité laisse une infinité de valeurs.', tog: true, et: '', trap: 'Croire qu’une inégalité apporte une valeur' };
+      const lo = ri(-4, 8), integer = Math.random() < 0.5;
+      return { q: `x est un ${integer ? 'entier' : 'nombre réel'}. Quelle est la valeur de x ?`, c1: `x > ${fr(lo)}`, s1: false, e1: 'Infinité de valeurs.', c2: `x < ${fr(lo + 2)}`, s2: false, e2: 'Infinité de valeurs.', tog: integer, et: integer ? `Seul entier strictement entre ${fr(lo)} et ${fr(lo + 2)} : x = ${fr(lo + 1)}.` : `Tous les réels de l’intervalle ]${fr(lo)} ; ${fr(lo + 2)}[ conviennent.`, trap: integer ? 'Oublier que x est entier (un seul entier dans l’intervalle)' : 'Raisonner comme si x était entier alors qu’il est réel' };
+    },
+    avg() {
+      const a = ri(2, 18), b = ri(2, 18), c = ri(2, 18), S = a + b + c;
+      const v = pick(['C', 'C2', 'A', 'D']);
+      const q = 'Quelle est la moyenne de a, b et c ?';
+      if (v === 'C') return { q, c1: `a + b = ${a + b}`, s1: false, e1: 'Il manque c.', c2: `c = ${c}`, s2: false, e2: 'Il manque a + b.', tog: true, et: `Somme = ${a + b} + ${c} = ${S}, moyenne = ${fr(S / 3)}.`, trap: 'Croire qu’une information partielle suffit' };
+      if (v === 'C2') return { q, c1: `a + b + 2c = ${S + c}`, s1: false, e1: 'On ne peut pas isoler a + b + c.', c2: `c = ${c}`, s2: false, e2: 'Il manque a + b.', tog: true, et: `a + b + c = ${S + c} − ${c} = ${S}.`, trap: 'Ne pas voir qu’on peut retrancher c pour obtenir la somme' };
+      if (v === 'A') return { q, c1: `a + b + c = ${S}`, s1: true, e1: `Moyenne = ${S}/3 = ${fr(S / 3)} : la somme suffit.`, c2: `a = ${a}`, s2: false, e2: 'b et c restent inconnus.', tog: true, et: '', trap: 'Chercher chaque valeur alors que la somme suffit' };
+      return { q, c1: `a + b + c = ${S}`, s1: true, e1: `Moyenne = ${S}/3.`, c2: `2a + 2b + 2c = ${2 * S}`, s2: true, e2: `On divise par 2 : a + b + c = ${S}.`, tog: true, et: '', trap: 'Croire qu’une condition « équivalente » ne compte pas : chacune suffit seule' };
+    }
+  };
+  function buildCM(r) {
+    if (Math.random() < 0.5) { // permutation (1) <-> (2)
+      r = Object.assign({}, r, { c1: r.c2, c2: r.c1, s1: r.s2, s2: r.s1, e1: r.e2, e2: r.e1 });
+    }
+    const ans = cmLetter(r.s1, r.s2, r.tog);
+    const explain = `(1) ${r.s1 ? 'suffit' : 'ne suffit pas'} : ${r.e1}\n(2) ${r.s2 ? 'suffit' : 'ne suffit pas'} : ${r.e2}` + (r.et ? `\nEnsemble : ${r.et}` : '') + `\n⇒ Réponse ${'ABCDE'[ans]}.`;
+    return {
+      id: gid('tm_cm'), cat: 'tm_cm', gen: true,
+      text: `${r.q}\n(1) ${r.c1}\n(2) ${r.c2}`,
+      choices: CM_CHOICES.slice(), answer: ans, traps: cmTraps(r.s1, r.s2, r.tog, r.trap), trap: r.trap, explain
+    };
+  }
+
+  const POOL = {
+    tm_calc: Object.values(CALC),
+    tm_log: Object.values(LOG),
+    // Tirage équilibré : on vise une lettre A–E uniforme (comme au concours) pour ne pas créer de biais « C ».
+    tm_cm: [() => { const target = ri(0, 4), T = Object.values(CM); let q; for (let i = 0; i < 60; i++) { q = buildCM(pick(T)()); if (q.answer === target) break; } return q; }]
+  };
+  function generate(cat) {
+    const pool = POOL[cat];
+    if (!pool) return null;
+    for (let i = 0; i < 25; i++) {
+      try { const q = pick(pool)(); if (q) return q; } catch (e) { /* on retente avec un autre tirage */ }
+    }
+    return null;
+  }
+  return { generate, cats: Object.keys(POOL), fr, CM_CHOICES, _CALC: CALC, _LOG: LOG, _checkDouble: checkDouble, _CM: CM, _buildCM: buildCM };
+})();
+if (typeof module !== 'undefined') module.exports = GEN;
+
+</script>
+<script>
+/* ==========================================================================
+   BANQUE DE DÉPART — questions rédigées (TM Compréhension / Raisonnement /
+   Expression, TOEIC Part 5 / Part 7 / Part 2 / Part 3-4).
+   traps : { indexDuChoix: "nom du piège" } — trap : piège par défaut.
+   ========================================================================== */
+const BANK = {
+  passages: {
+    tmc_att: {
+      title: 'L’économie de l’attention',
+      text: `Longtemps, la rareté qui structurait l’économie fut celle des biens : on produisait trop peu pour satisfaire tous les besoins. À l’ère numérique, la situation s’est inversée. L’information est devenue surabondante, et c’est désormais l’attention humaine, par nature limitée, qui constitue la ressource rare. Les plateformes l’ont bien compris : leur modèle ne repose pas sur la vente d’un service, offert gratuitement, mais sur la captation d’un temps de cerveau qu’elles revendent aux annonceurs.
+
+Pour maximiser ce temps, les concepteurs exploitent des mécanismes psychologiques connus de longue date. La récompense variable, qui rend le geste de rafraîchir un fil d’actualité comparable à celui d’actionner une machine à sous, en est l’exemple le plus étudié : ce n’est pas la gratification elle-même qui entretient le comportement, mais son imprévisibilité. Le défilement infini supprime quant à lui les points d’arrêt naturels qui, dans un journal ou un livre, invitaient le lecteur à décider de poursuivre ou non.
+
+Faut-il pour autant parler d’addiction ? Les chercheurs restent partagés. Certains soulignent que le terme, emprunté à la pharmacologie, médicalise abusivement des usages qui relèvent souvent de l’habitude. D’autres estiment que la distinction importe peu dès lors que l’usager déclare lui-même ne plus parvenir à contrôler son temps d’écran. Tous s’accordent toutefois sur un point : la responsabilité ne saurait reposer sur la seule volonté individuelle lorsque l’environnement est conçu pour la mettre en échec.
+
+C’est pourquoi plusieurs juristes plaident pour une régulation du design lui-même, sur le modèle des normes de sécurité imposées à l’industrie automobile. Il ne s’agirait pas d’interdire les plateformes, mais de proscrire certaines fonctionnalités, comme la lecture automatique de la vidéo suivante, dont l’unique finalité est de prolonger l’usage au-delà de l’intention initiale.`
+    },
+    p7_reno: {
+      title: 'E-mail',
+      text: `To: All staff
+From: Laura Chen, Facilities Manager
+Subject: Office renovation – 3rd floor
+Date: March 4
+
+Dear colleagues,
+
+Renovation work on the third floor will begin on Monday, March 18, and is expected to last three weeks. During this period, employees currently based on the third floor will be temporarily relocated to the conference rooms on the fifth floor. Please pack your personal belongings in the boxes provided by Friday, March 15; the moving company will transport them over the weekend.
+
+The cafeteria will remain open as usual, but the north elevator will be out of service for the duration of the work. Parking access is not affected.
+
+If you have equipment that requires special handling, such as large monitors or lab instruments, please notify the IT department by March 11 so that arrangements can be made.
+
+Thank you for your patience.
+Laura Chen`
+    },
+    p7_bike: {
+      title: 'Advertisement',
+      text: `GreenLine Bikes – Corporate Membership
+
+Give your team a healthier commute! GreenLine's corporate plan gives employees unlimited 45-minute rides on our 2,000 bikes across the city for a flat fee of $15 per employee per month. Companies with more than 50 participants receive a 20% discount. Electric bikes are available for an additional $0.10 per minute.
+
+Membership includes free helmet rental at all central stations and 24/7 customer support. Please note that the plan does not cover damage caused by improper use. To sign up, contact our business team at least ten days before your desired start date.`
+    }
+  },
+
+  questions: [
+    /* ---------------- TAGE MAGE · Compréhension ---------------- */
+    { id: 'tmc_att_1', cat: 'tm_comp', pid: 'tmc_att', text: 'Selon le texte, la ressource rare de l’économie numérique est :', choices: ['l’information', 'l’attention humaine', 'les données personnelles', 'la puissance de calcul des serveurs', 'les recettes publicitaires'], answer: 1, trap: 'Confondre ce qui est surabondant et ce qui est rare', traps: { 0: 'Inversion : l’information est dite « surabondante »', 2: 'Hors texte : connaissance extérieure non mentionnée', 3: 'Hors texte : connaissance extérieure non mentionnée', 4: 'La publicité est le débouché, pas la ressource rare' }, explain: '§1 : « c’est désormais l’attention humaine, par nature limitée, qui constitue la ressource rare ».' },
+    { id: 'tmc_att_2', cat: 'tm_comp', pid: 'tmc_att', text: 'D’après l’auteur, ce qui entretient le geste de rafraîchir un fil d’actualité, c’est :', choices: ['la gratification obtenue', 'l’imprévisibilité de la récompense', 'la gratuité du service', 'l’absence de points d’arrêt', 'la force de l’habitude'], answer: 1, trap: 'Proximité lexicale trompeuse', traps: { 0: 'Contresens : le texte nie explicitement ce point (« ce n’est pas la gratification elle-même »)', 3: 'Mécanisme réel mais attribué au défilement infini, pas au rafraîchissement', 4: 'Élément du §3 (débat sur l’addiction) déplacé hors contexte', 2: 'Élément du §1 sans lien avec ce mécanisme' }, explain: '§2 : « ce n’est pas la gratification elle-même qui entretient le comportement, mais son imprévisibilité ».' },
+    { id: 'tmc_att_3', cat: 'tm_comp', pid: 'tmc_att', text: 'Quelle affirmation est conforme au texte ?', choices: ['Les chercheurs s’accordent pour qualifier ces usages d’addiction.', 'Tous les chercheurs rejettent le terme d’addiction.', 'Les chercheurs s’accordent à ne pas faire reposer la responsabilité sur la seule volonté de l’usager.', 'Les juristes proposent d’interdire les plateformes.', 'Le défilement infini s’inspire de l’industrie automobile.'], answer: 2, trap: 'Généralisation abusive', traps: { 0: 'Généralisation abusive : le texte dit que les chercheurs sont « partagés »', 1: 'Généralisation abusive : seuls « certains » contestent le terme', 3: 'Contresens : « Il ne s’agirait pas d’interdire les plateformes »', 4: 'Association erronée de deux éléments du texte' }, explain: '§3 : « Tous s’accordent toutefois sur un point : la responsabilité ne saurait reposer sur la seule volonté individuelle ».' },
+    { id: 'tmc_att_4', cat: 'tm_comp', pid: 'tmc_att', text: 'La comparaison avec l’industrie automobile (§4) sert à :', choices: ['montrer que les plateformes sont aussi dangereuses que les voitures', 'illustrer l’idée d’encadrer la conception d’un produit sans l’interdire', 'dénoncer l’inefficacité des normes de sécurité', 'suggérer de taxer les annonceurs', 'prouver qu’une régulation du numérique existe déjà'], answer: 1, trap: 'Surinterprétation d’une comparaison', traps: { 0: 'Surinterprétation : la comparaison porte sur la méthode de régulation, pas sur le danger', 2: 'Contresens : les normes automobiles sont prises comme modèle positif', 3: 'Hors texte', 4: 'Contresens : les juristes « plaident pour » une régulation, elle n’existe donc pas encore' }, explain: 'Les juristes veulent réguler « le design lui-même », comme on impose des normes de sécurité aux voitures, sans interdire le produit.' },
+    { id: 'tmc_att_5', cat: 'tm_comp', pid: 'tmc_att', text: 'Dans le texte, le mot « captation » (§1) est le plus proche de :', choices: ['appropriation', 'captivité', 'compréhension', 'réception', 'capitalisation'], answer: 0, trap: 'Paronyme : proximité de forme, pas de sens', traps: { 1: 'Paronyme : proximité de forme, pas de sens', 4: 'Paronyme : proximité de forme, pas de sens', 2: 'Contresens', 3: 'Sens trop faible : la captation est active et intéressée' }, explain: 'Capter = s’approprier (souvent de manière habile) : les plateformes s’approprient un temps d’attention pour le revendre.' },
+
+    /* ---------------- TAGE MAGE · Raisonnement & argumentation ---------------- */
+    { id: 'tmr_1', cat: 'tm_rais', text: 'Depuis que la ville a installé des caméras de surveillance dans le centre, le nombre de cambriolages y a baissé de 30 %. Le maire en conclut que les caméras sont efficaces.\n\nQuelle affirmation affaiblit le plus ce raisonnement ?', choices: ['Les caméras ont coûté plus cher que prévu.', 'Dans les quartiers voisins sans caméras, les cambriolages sont restés stables.', 'Les habitants du centre se disent plus rassurés.', 'Sur la même période, les cambriolages ont baissé d’environ 30 % dans toutes les villes de la région, équipées ou non.', 'Certaines caméras tombent parfois en panne.'], answer: 3, trap: 'Corrélation prise pour une causalité', traps: { 0: 'Hors sujet : le coût ne dit rien de l’efficacité', 1: 'Argument qui RENFORCE au lieu d’affaiblir', 2: 'Ressenti sans lien avec la causalité', 4: 'Effet marginal qui n’invalide pas le lien' }, explain: 'Si la baisse est identique partout, avec ou sans caméras, elle s’explique par une cause commune : l’effet attribué aux caméras disparaît.' },
+    { id: 'tmr_2', cat: 'tm_rais', text: '« Il faut rendre le vélo obligatoire pour les trajets urbains de moins de 3 km, puisque cela réduira la pollution en ville. »\n\nCe raisonnement présuppose que :', choices: ['tous les habitants possèdent un vélo', 'une partie des trajets de moins de 3 km est actuellement effectuée avec des moyens de transport polluants', 'le vélo est le moyen de transport le plus rapide en ville', 'la pollution urbaine est uniquement due aux voitures', 'les trajets de plus de 3 km sont rares'], answer: 1, trap: 'Confondre présupposé nécessaire et condition de mise en œuvre', traps: { 0: 'Condition de mise en œuvre, pas présupposé logique de la conclusion', 2: 'Hors raisonnement : la rapidité n’intervient pas', 3: 'Présupposé trop fort : il suffit qu’une partie de la pollution vienne de ces trajets', 4: 'Sans rapport avec la conclusion' }, explain: 'Si aucun trajet court n’était polluant, imposer le vélo ne réduirait rien : c’est l’hypothèse indispensable.' },
+    { id: 'tmr_3', cat: 'tm_rais', text: 'Tous les ingénieurs de l’équipe parlent anglais. Certains membres de l’équipe parlent allemand. Aucun stagiaire ne parle allemand.\n\nQue peut-on conclure avec certitude ?', choices: ['Certains ingénieurs parlent allemand.', 'Aucun stagiaire n’est ingénieur.', 'Certains membres de l’équipe qui parlent allemand ne sont pas stagiaires.', 'Tous les membres de l’équipe parlent anglais.', 'Les stagiaires parlent anglais.'], answer: 2, trap: 'Conclusion possible prise pour une conclusion certaine', traps: { 0: 'Conclusion possible mais non certaine', 1: 'Lien inventé entre deux catégories indépendantes', 3: 'Généralisation : « ingénieurs » ≠ « membres de l’équipe »', 4: 'Aucune information sur la langue des stagiaires' }, explain: 'Les germanophones de l’équipe existent ; aucun stagiaire ne parle allemand ; donc ces germanophones ne sont pas stagiaires. Tout le reste est seulement possible.' },
+    { id: 'tmr_4', cat: 'tm_rais', text: 'Quel raisonnement a la même structure que : « Si l’usine respecte les normes, elle obtient la certification. Elle n’a pas obtenu la certification. Donc elle ne respecte pas les normes. » ?', choices: ['S’il pleut, la route est mouillée. La route est mouillée. Donc il a plu.', 'S’il pleut, la route est mouillée. Il ne pleut pas. Donc la route est sèche.', 'S’il a révisé, il réussit l’examen. Il n’a pas réussi. Donc il n’a pas révisé.', 'S’il a révisé, il réussit l’examen. Il a révisé. Donc il réussit.', 'Il réussit seulement s’il a révisé. Il a révisé. Donc il réussit.'], answer: 2, trap: 'Confondre les formes de raisonnement conditionnel', traps: { 0: 'Sophisme de l’affirmation du conséquent', 1: 'Sophisme de la négation de l’antécédent', 3: 'Valide, mais c’est un modus ponens (structure différente)', 4: 'Sophisme : « seulement si » donne une condition nécessaire, pas suffisante' }, explain: 'Structure : Si A alors B ; non B ; donc non A (contraposée / modus tollens). Seule la proposition C la reproduit.' },
+    { id: 'tmr_5', cat: 'tm_rais', text: 'Une étude montre que les salariés en télétravail deux jours par semaine sont plus productifs que leurs collègues présents à temps plein. L’entreprise en déduit que généraliser le télétravail augmentera sa productivité.\n\nQuelle information renforce le plus cette conclusion ?', choices: ['Les salariés en télétravail avaient été tirés au sort parmi l’ensemble du personnel.', 'Les salariés en télétravail étaient les plus expérimentés de l’entreprise.', 'Le télétravail réduit les coûts immobiliers.', 'Certains salariés préfèrent travailler au bureau.', 'La productivité a été évaluée par les salariés eux-mêmes.'], answer: 0, trap: 'Biais de sélection', traps: { 1: 'Affaiblit : biais de sélection (les meilleurs étaient déjà en télétravail)', 2: 'Hors sujet : coût ≠ productivité', 3: 'Affaiblit légèrement la généralisation', 4: 'Affaiblit : mesure auto-déclarée peu fiable' }, explain: 'Le tirage au sort élimine le biais de sélection : la différence de productivité peut alors être attribuée au télétravail.' },
+
+    /* ---------------- TAGE MAGE · Expression ---------------- */
+    { id: 'tme_1', cat: 'tm_expr', text: 'Choisissez la phrase correcte.', choices: ['Les décisions qu’il a pris étaient risquées.', 'Les décisions qu’il a prises étaient risquées.', 'Les décisions qu’il ont prises étaient risquées.', 'Les décisions qu’il a prise étaient risquées.', 'Les décisions qu’ils a prises étaient risquées.'], answer: 1, trap: 'Accord du participe passé avec avoir', traps: { 0: 'Participe non accordé alors que le COD (« que » = les décisions) est placé avant', 3: 'Accord au singulier : le COD est pluriel', 2: 'Accord sujet-verbe : « il a »', 4: 'Accord sujet-verbe : « ils ont »' }, explain: 'Avec avoir, le participe s’accorde avec le COD placé avant : « que » reprend « les décisions » (féminin pluriel) ⇒ prises.' },
+    { id: 'tme_2', cat: 'tm_expr', text: 'Quel est le sens du mot « prodigue » ?', choices: ['qui dépense sans compter', 'extraordinairement doué', 'qui prédit l’avenir', 'qui épargne avec soin', 'qui revient après une longue absence'], answer: 0, trap: 'Paronyme', traps: { 1: 'Confusion avec « prodige »', 2: 'Confusion avec « prophète »', 3: 'Antonyme', 4: 'Sens tiré à tort de l’expression « le retour du fils prodigue »' }, explain: 'Prodigue : qui dilapide ses biens, dépense sans compter (le fils prodigue a dilapidé sa part d’héritage).' },
+    { id: 'tme_3', cat: 'tm_expr', text: 'Complétez : « Bien qu’il ___ toutes les précautions, l’expérience a échoué. »', choices: ['a pris', 'avait pris', 'ait pris', 'aurait pris', 'prendrait'], answer: 2, trap: '« Bien que » + subjonctif', traps: { 0: 'Indicatif après « bien que »', 1: 'Indicatif après « bien que »', 3: 'Conditionnel après « bien que »', 4: 'Conditionnel après « bien que »' }, explain: '« Bien que » exige le subjonctif ; l’antériorité appelle le subjonctif passé : « ait pris ».' },
+    { id: 'tme_4', cat: 'tm_expr', text: 'Quelle phrase est correcte ?', choices: ['Quoiqu’il arrive, nous partirons.', 'Quoi qu’il arrive, nous partirons.', 'Quoi qu’il arrivera, nous partirons.', 'Quoiqu’il arrivera, nous partirons.', 'Quoi qu’il arrivait, nous partirons.'], answer: 1, trap: 'Quoique / quoi que', traps: { 0: 'Confusion quoique (= bien que) / quoi que (= quelle que soit la chose qui)', 2: 'Indicatif futur au lieu du subjonctif', 3: 'Double erreur : graphie + mode', 4: 'Imparfait de l’indicatif au lieu du subjonctif' }, explain: '« Quoi que » en deux mots = quelle que soit la chose qui/que, suivi du subjonctif : « quoi qu’il arrive ».' },
+    { id: 'tme_5', cat: 'tm_expr', text: 'Le mot « inexorable » signifie :', choices: ['que rien ne peut arrêter ou fléchir', 'qu’on ne peut exprimer', 'dont on ne peut se dégager', 'qu’on ne peut expliquer', 'qu’on ne peut pardonner'], answer: 0, trap: 'Paronymes en « inex- »', traps: { 1: 'Confusion avec « inexprimable »', 2: 'Confusion avec « inextricable »', 3: 'Confusion avec « inexplicable »', 4: 'Confusion avec « inexcusable »' }, explain: 'Inexorable : qu’on ne peut fléchir par des prières ; dont on ne peut empêcher le déroulement (un déclin inexorable).' },
+    { id: 'tme_6', cat: 'tm_expr', text: 'Quelle phrase ne contient pas de pléonasme ?', choices: ['Il faut prévoir à l’avance.', 'Ils se sont entraidés mutuellement.', 'Nous avons collaboré ensemble.', 'Il a réitéré sa demande.', 'Il est monté en haut.'], answer: 3, trap: 'Pléonasme', traps: { 0: 'Pléonasme : prévoir = voir à l’avance', 1: 'Pléonasme : s’entraider = s’aider mutuellement', 2: 'Pléonasme : collaborer = travailler ensemble', 4: 'Pléonasme : monter = aller en haut' }, explain: '« Réitérer » = refaire : « réitérer sa demande » est correct. Le pléonasme serait « réitérer à nouveau ».' },
+
+    /* ---------------- TOEIC · Part 5 ---------------- */
+    { id: 'p5_01', cat: 't_p5', text: 'The marketing team will ------- the results of the survey at Friday’s meeting.', choices: ['presentation', 'present', 'presented', 'presenting'], answer: 1, trap: 'Nature du mot après un modal', explain: 'Après « will » (modal) : base verbale ⇒ present.' },
+    { id: 'p5_02', cat: 't_p5', text: 'Ms. Tanaka has worked for the company ------- 2015.', choices: ['for', 'since', 'during', 'from'], answer: 1, trap: 'Since (point de départ) vs for (durée)', traps: { 0: 'For + durée (for ten years), pas une date', 2: 'During + période, ne s’emploie pas avec une date de départ', 3: 'From exige « from… to/until »' }, explain: 'Present perfect + point de départ dans le temps ⇒ since 2015.' },
+    { id: 'p5_03', cat: 't_p5', text: 'All employees must submit their expense reports ------- the end of the month.', choices: ['by', 'until', 'within', 'since'], answer: 0, trap: 'By (échéance) vs until (durée continue)', traps: { 1: 'Until = action qui dure jusqu’à ; une soumission est ponctuelle', 2: 'Within + durée (within ten days)', 3: 'Since = depuis' }, explain: '« By » = au plus tard à une échéance : submit by the end of the month.' },
+    { id: 'p5_04', cat: 't_p5', text: 'The new software is ------- more efficient than the previous version.', choices: ['very', 'significantly', 'most', 'such'], answer: 1, trap: 'Renforcer un comparatif', traps: { 0: '« Very » ne modifie pas un comparatif (very more ✗)', 2: 'Most = superlatif, incompatible avec « more… than »', 3: 'Such + nom' }, explain: 'Un comparatif se renforce par much, far, significantly, considerably — jamais par very.' },
+    { id: 'p5_05', cat: 't_p5', text: '------- the heavy rain, the outdoor concert went ahead as planned.', choices: ['Although', 'Despite', 'Because', 'However'], answer: 1, trap: 'Préposition vs conjonction', traps: { 0: 'Although + proposition (sujet + verbe), pas un groupe nominal', 2: 'Because = cause ; il faudrait « because of » et le sens est illogique', 3: 'However = adverbe de liaison, suivi d’une virgule et d’une proposition' }, explain: '« the heavy rain » est un groupe nominal ⇒ préposition de concession : despite.' },
+    { id: 'p5_06', cat: 't_p5', text: 'The manager requested that every report ------- reviewed before publication.', choices: ['is', 'be', 'was', 'being'], answer: 1, trap: 'Subjonctif après request / require / insist that', traps: { 0: 'Indicatif : le verbe de demande impose le subjonctif (base verbale)', 2: 'Concordance des temps appliquée à tort', 3: 'Forme en -ing sans auxiliaire' }, explain: 'Request/require/recommend that + sujet + BASE VERBALE (subjonctif) ⇒ be reviewed.' },
+    { id: 'p5_07', cat: 't_p5', text: 'Mr. Okafor is responsible for ------- the quarterly budget.', choices: ['prepare', 'prepared', 'preparing', 'to prepare'], answer: 2, trap: 'Préposition + verbe en -ing', traps: { 3: 'Infinitif impossible après une préposition (for)' }, explain: 'Après une préposition (for), le verbe prend la forme -ing.' },
+    { id: 'p5_08', cat: 't_p5', text: 'Neither the director nor the board members ------- aware of the problem.', choices: ['was', 'were', 'is', 'has been'], answer: 1, trap: 'Accord avec neither… nor', traps: { 0: 'Accord avec le premier sujet au lieu du plus proche', 2: 'Accord singulier + mauvais temps', 3: 'Singulier : le sujet le plus proche est pluriel' }, explain: 'Avec neither… nor, le verbe s’accorde avec le sujet le plus proche : « the board members » (pluriel) ⇒ were.' },
+    { id: 'p5_09', cat: 't_p5', text: 'Please contact Ms. Ruiz, ------- handles all client inquiries.', choices: ['which', 'who', 'whom', 'whose'], answer: 1, trap: 'Pronom relatif', traps: { 0: 'Which = choses', 2: 'Whom = complément, or il faut un sujet (who handles)', 3: 'Whose = possession, suivi d’un nom' }, explain: 'Antécédent humain + pronom sujet du verbe « handles » ⇒ who.' },
+    { id: 'p5_10', cat: 't_p5', text: 'The company’s profits rose ------- in the third quarter.', choices: ['sharp', 'sharply', 'sharpness', 'sharper'], answer: 1, trap: 'Adjectif vs adverbe', explain: 'Un verbe (rose) est modifié par un adverbe ⇒ sharply.' },
+    { id: 'p5_11', cat: 't_p5', text: 'Applicants should have at least three years of ------- experience.', choices: ['relevant', 'relevance', 'relevantly', 'relevancy'], answer: 0, trap: 'Nature du mot devant un nom', explain: 'Devant le nom « experience » : un adjectif ⇒ relevant.' },
+    { id: 'p5_12', cat: 't_p5', text: 'By the time the CEO arrived, the meeting ------- .', choices: ['already ended', 'has already ended', 'had already ended', 'will have ended'], answer: 2, trap: 'By the time + prétérit ⇒ past perfect', traps: { 0: 'Prétérit simple : l’antériorité n’est pas marquée', 1: 'Present perfect incompatible avec un repère passé', 3: 'Futur antérieur : le repère est passé' }, explain: 'Action achevée avant un repère passé (arrived) ⇒ past perfect : had already ended.' },
+    { id: 'p5_13', cat: 't_p5', text: 'The proposal was rejected because it did not ------- the safety requirements.', choices: ['meet', 'reach', 'attend', 'arrive'], answer: 0, trap: 'Collocation', traps: { 1: 'Reach a goal / an agreement, pas requirements', 2: 'Faux ami : attend = assister à', 3: 'Arrive est intransitif' }, explain: 'Collocation figée : meet requirements / standards / deadlines.' },
+    { id: 'p5_14', cat: 't_p5', text: 'Ms. Lee prefers to review the contracts ------- .', choices: ['her', 'hers', 'herself', 'she'], answer: 2, trap: 'Pronom réfléchi d’insistance', explain: '« Elle-même » ⇒ pronom réfléchi : herself.' },
+    { id: 'p5_15', cat: 't_p5', text: 'If the order had been placed earlier, it ------- on time.', choices: ['arrives', 'would arrive', 'would have arrived', 'will arrive'], answer: 2, trap: 'Conditionnel de type 3', traps: { 1: 'Type 2 : ne correspond pas au past perfect de la subordonnée' }, explain: 'If + past perfect ⇒ would have + participe passé (regret sur le passé).' },
+    { id: 'p5_16', cat: 't_p5', text: 'The museum is closed to the public ------- renovations.', choices: ['due to', 'because', 'since', 'as'], answer: 0, trap: 'Préposition vs conjonction de cause', traps: { 1: 'Because + proposition ; il faudrait « because of »', 2: 'Since + proposition (ou date)', 3: 'As + proposition' }, explain: '« renovations » est un nom ⇒ préposition de cause : due to (ou because of).' },
+    { id: 'p5_17', cat: 't_p5', text: 'We look forward to ------- with you next year.', choices: ['work', 'working', 'be working', 'worked'], answer: 1, trap: 'Look forward to + -ing', traps: { 0: '« to » est ici une préposition, pas la marque de l’infinitif' }, explain: 'Dans « look forward to », « to » est une préposition ⇒ -ing.' },
+    { id: 'p5_18', cat: 't_p5', text: 'The new branch office will be ------- located near the train station.', choices: ['convenience', 'convenient', 'conveniently', 'convenienced'], answer: 2, trap: 'Adverbe devant un participe passé', explain: 'Un participe passé employé comme adjectif (located) est modifié par un adverbe ⇒ conveniently.' },
+    { id: 'p5_19', cat: 't_p5', text: 'Only employees ------- badges have been activated may enter the laboratory.', choices: ['who', 'whose', 'which', 'whom'], answer: 1, trap: 'Relatif de possession', traps: { 0: 'Who est suivi d’un verbe, pas d’un nom', 2: 'Which = choses, et pas de possession', 3: 'Whom = complément' }, explain: 'Les badges DES employés : possession ⇒ whose + nom.' },
+    { id: 'p5_20', cat: 't_p5', text: 'The seminar has been ------- to next month due to low registration.', choices: ['postponed', 'prevented', 'avoided', 'reminded'], answer: 0, trap: 'Vocabulaire en contexte', explain: 'Postpone = reporter à une date ultérieure.' },
+    { id: 'p5_21', cat: 't_p5', text: 'Ms. Diaz is ------- qualified of all the candidates.', choices: ['more', 'the most', 'most of', 'much'], answer: 1, trap: 'Superlatif', traps: { 0: 'Comparatif : il faudrait « than »' }, explain: '« of all the candidates » ⇒ superlatif : the most qualified.' },
+    { id: 'p5_22', cat: 't_p5', text: 'The technician recommended ------- the old printer instead of repairing it.', choices: ['replace', 'to replace', 'replacing', 'replaced'], answer: 2, trap: 'Verbe + -ing', traps: { 1: 'Recommend n’est pas suivi de l’infinitif (sauf recommend someone to…)' }, explain: 'Recommend + V-ing (recommend replacing). Même logique : suggest, consider, avoid + -ing.' },
+    { id: 'p5_23', cat: 't_p5', text: 'The quarterly figures were ------- than expected.', choices: ['good', 'better', 'best', 'well'], answer: 1, trap: 'Comparatif irrégulier', explain: '« than » ⇒ comparatif ; good → better.' },
+    { id: 'p5_24', cat: 't_p5', text: 'The board will announce its decision ------- the review is complete.', choices: ['once', 'during', 'despite', 'by'], answer: 0, trap: 'Conjonction de temps + proposition', traps: { 1: 'During + nom, pas une proposition', 2: 'Despite + nom, et sens illogique', 3: 'By + nom/date' }, explain: 'Il faut une conjonction devant une proposition (the review is complete) : once = dès que.' },
+    { id: 'p5_25', cat: 't_p5', text: 'The shipment was delayed, ------- customers were offered a 10% discount.', choices: ['so', 'because', 'although', 'unless'], answer: 0, trap: 'Connecteur logique', traps: { 1: 'Cause inversée : la remise ne cause pas le retard', 2: 'Concession illogique', 3: 'Condition illogique' }, explain: 'Le retard entraîne la remise : connecteur de conséquence ⇒ so.' },
+
+    /* ---------------- TOEIC · Part 7 ---------------- */
+    { id: 'p7_reno_1', cat: 't_p7', pid: 'p7_reno', text: 'What is the main purpose of the e-mail?', choices: ['To announce the opening of a new cafeteria', 'To inform staff about a temporary relocation', 'To recruit volunteers for a moving team', 'To request feedback on an office design'], answer: 1, trap: 'Détail pris pour l’idée principale', traps: { 0: 'Détail détourné : la cafétéria « reste ouverte »', 2: 'Hors texte : une entreprise de déménagement s’en charge' }, explain: 'L’e-mail annonce des travaux et le déménagement temporaire des employés du 3e au 5e étage.' },
+    { id: 'p7_reno_2', cat: 't_p7', pid: 'p7_reno', text: 'What are employees asked to do by March 15?', choices: ['Contact the IT department', 'Pack their personal items', 'Move to the fifth floor themselves', 'Return their parking badges'], answer: 1, trap: 'Date voisine', traps: { 0: 'Date voisine : le service IT doit être prévenu avant le 11 mars', 2: 'Le transport est assuré par l’entreprise de déménagement', 3: 'Hors texte : le parking n’est pas concerné' }, explain: '« Please pack your personal belongings… by Friday, March 15 » — paraphrase : pack their personal items.' },
+    { id: 'p7_reno_3', cat: 't_p7', pid: 'p7_reno', text: 'What is NOT mentioned as being affected by the renovation?', choices: ['The north elevator', 'The third-floor offices', 'Parking access', 'The location of some employees'], answer: 2, trap: 'Question négative (NOT)', traps: { 0: 'Question NOT : cet élément EST affecté (hors service)', 1: 'Question NOT : cet élément EST affecté (travaux)', 3: 'Question NOT : cet élément EST affecté (relocalisation)' }, explain: 'Question négative : on élimine les trois éléments affectés. « Parking access is not affected. »' },
+    { id: 'p7_reno_4', cat: 't_p7', pid: 'p7_reno', text: 'The word “notify” in paragraph 3 is closest in meaning to', choices: ['inform', 'note', 'repair', 'deliver'], answer: 0, trap: 'Synonyme en contexte', traps: { 1: 'Proximité de forme (note / notify), sens différent' }, explain: 'Notify the IT department = prévenir, informer.' },
+    { id: 'p7_bike_1', cat: 't_p7', pid: 'p7_bike', text: 'For whom is the advertisement most likely intended?', choices: ['Tourists visiting the city', 'Bicycle manufacturers', 'Business owners and managers', 'Professional cyclists'], answer: 2, trap: 'Public visé', traps: { 0: 'Le plan est « corporate » : payé par l’entreprise par employé' }, explain: '« Corporate membership », « per employee », « contact our business team » ⇒ s’adresse aux entreprises.' },
+    { id: 'p7_bike_2', cat: 't_p7', pid: 'p7_bike', text: 'How much would a company with 60 participating employees pay per employee per month for standard bikes?', choices: ['$10.00', '$12.00', '$13.50', '$15.00'], answer: 1, trap: 'Condition oubliée', traps: { 3: 'Oublier la remise de 20 % au-delà de 50 participants', 2: 'Remise de 10 % au lieu de 20 %', 0: 'Remise mal calculée' }, explain: '60 > 50 ⇒ remise de 20 % : 15 × 0,8 = 12 $.' },
+    { id: 'p7_bike_3', cat: 't_p7', pid: 'p7_bike', text: 'What is NOT included in the membership?', choices: ['Round-the-clock customer support', 'Helmet rental at central stations', 'Repairs for damage caused by misuse', 'Rides of up to 45 minutes'], answer: 2, trap: 'Question négative + paraphrase', traps: { 0: 'Paraphrase de « 24/7 customer support » : c’est inclus', 1: 'Inclus (« free helmet rental »)', 3: 'Inclus (« unlimited 45-minute rides »)' }, explain: '« the plan does not cover damage caused by improper use » ⇒ misuse = improper use.' },
+    { id: 'p7_bike_4', cat: 't_p7', pid: 'p7_bike', text: 'What is indicated about electric bikes?', choices: ['They involve an additional charge.', 'They are available only downtown.', 'They can be used free of charge for 45 minutes.', 'They require a helmet deposit.'], answer: 0, trap: 'Paraphrase', traps: { 2: 'Mélange de deux informations : les 45 min concernent les vélos standard' }, explain: '« available for an additional $0.10 per minute » ⇒ additional charge.' },
+
+    /* ---------------- TOEIC · Part 2 (mode aveugle) ---------------- */
+    { id: 'p2_01', cat: 't_p2', script: { question: 'Where should I put these boxes?', choices: ['Yes, I put them there yesterday.', 'In the storage room, please.', 'About twenty boxes.'] }, answer: 1, trap: 'Répétition de mot', traps: { 0: 'Répétition de « put » + oui/non à une question en Where', 2: 'Répétition de « boxes » ; répond à How many' }, explain: 'Where ⇒ un lieu : in the storage room.' },
+    { id: 'p2_02', cat: 't_p2', script: { question: 'When does the training session start?', choices: ['In the main conference room.', 'Right after lunch.', 'Mr. Patel is training the new staff.'] }, answer: 1, trap: 'Mauvais mot interrogatif', traps: { 0: 'Répond à Where au lieu de When', 2: 'Répétition de « training »' }, explain: 'When ⇒ un moment : right after lunch.' },
+    { id: 'p2_03', cat: 't_p2', script: { question: 'Why was the meeting postponed?', choices: ['The manager is out sick today.', 'It was a very productive meeting.', 'Yes, until Thursday.'] }, answer: 0, trap: 'Réponse indirecte', traps: { 1: 'Répétition de « meeting »', 2: 'Oui/non à une question en Why' }, explain: 'Why ⇒ une raison, même implicite : le manager est malade.' },
+    { id: 'p2_04', cat: 't_p2', script: { question: 'Would you like me to print the agenda for you?', choices: ['That would be great, thanks.', 'The printer is brand new.', 'I liked it too.'] }, answer: 0, trap: 'Mot associé / son proche', traps: { 1: 'Mot associé (print / printer)', 2: 'Son proche (like / liked)' }, explain: 'Offre de service ⇒ acceptation polie.' },
+    { id: 'p2_05', cat: 't_p2', script: { question: 'Who is in charge of the new client account?', choices: ['It is charged monthly.', 'I think Sophia is handling it.', 'A new account number.'] }, answer: 1, trap: 'Homonyme piège', traps: { 0: 'Homonyme : charge (responsabilité) / charged (facturé)', 2: 'Répétition de « new » et « account »' }, explain: 'Who ⇒ une personne : Sophia.' },
+    { id: 'p2_06', cat: 't_p2', script: { question: 'Haven’t you sent the invoice yet?', choices: ['I’ll do it this afternoon.', 'Yes, it’s very expensive.', 'No, I didn’t see her.'] }, answer: 0, trap: 'Question négative', traps: { 1: 'Mot associé (invoice / expensive)', 2: 'Pronom incohérent (her)' }, explain: 'La bonne réponse répond indirectement : pas encore, je le fais cet après-midi.' },
+    { id: 'p2_07', cat: 't_p2', script: { question: 'How long will the repairs take?', choices: ['About two weeks.', 'It’s about two meters long.', 'The repair shop on Main Street.'] }, answer: 0, trap: 'How long : durée vs longueur', traps: { 1: 'Piège « long » : longueur au lieu de durée', 2: 'Répétition de « repair »' }, explain: 'How long + take ⇒ une durée.' },
+    { id: 'p2_08', cat: 't_p2', script: { question: 'Should we take a taxi or walk to the restaurant?', choices: ['Yes, we should.', 'It’s only five minutes from here.', 'I took one yesterday.'] }, answer: 1, trap: 'Question alternative (or)', traps: { 0: 'Oui/non impossible à une question à choix', 2: 'Mot associé (take / took)' }, explain: 'Question alternative ⇒ réponse qui choisit (implicitement : on marche, c’est à 5 min).' },
+    { id: 'p2_09', cat: 't_p2', script: { question: 'The quarterly report is due tomorrow, isn’t it?', choices: ['Actually, the deadline was extended to Friday.', 'Yes, he reported it.', 'Two quarters ago.'] }, answer: 0, trap: 'Question tag', traps: { 1: 'Répétition de « report »', 2: 'Répétition de « quarter »' }, explain: 'La réponse corrige l’information : « Actually… » est un excellent indice de bonne réponse.' },
+    { id: 'p2_10', cat: 't_p2', script: { question: 'Could you show me how to use the new scanner?', choices: ['Sure, I have a few minutes now.', 'It scans very quickly.', 'The show starts at eight.'] }, answer: 0, trap: 'Son proche', traps: { 1: 'Mot associé (scanner / scans)', 2: 'Homonyme (show)' }, explain: 'Demande d’aide ⇒ acceptation.' }
+  ],
+
+  /* ---------------- TOEIC · Part 3 & 4 (sets de 3 questions) ---------------- */
+  sets: [
+    {
+      id: 'p34_01', cat: 't_p34', part: 3,
+      script: [
+        { s: 'W', t: 'Hi, Daniel. Did you get a chance to look at the catering quotes for the client dinner next Thursday?' },
+        { s: 'M', t: 'I did. The Riverside Grill is the cheapest, but they can only seat thirty people, and we’re expecting about forty-five.' },
+        { s: 'W', t: 'Hmm, that won’t work. What about Bella Cucina?' },
+        { s: 'M', t: 'They have a private room for fifty, but their quote is about twenty percent higher. I could call them this afternoon and ask if they’d lower the price if we confirm by Friday.' },
+        { s: 'W', t: 'Good idea. And please ask whether they can prepare vegetarian options. Several of our guests from the Tokyo office don’t eat meat.' }
+      ],
+      questions: [
+        { text: 'What are the speakers mainly discussing?', choices: ['Hiring a new chef', 'Choosing a venue for a client dinner', 'Planning a trip to Tokyo', 'Renovating a meeting room'], answer: 1, trap: 'Détail pris pour le sujet', traps: { 2: 'Détail entendu en fin de dialogue (Tokyo office)' }, explain: 'Ils comparent deux restaurants pour le dîner client de jeudi.' },
+        { text: 'What is the problem with the Riverside Grill?', choices: ['It is too expensive.', 'It is too small for the group.', 'It is closed on Thursdays.', 'It does not serve vegetarian food.'], answer: 1, trap: 'Information inversée', traps: { 0: 'Inversion : c’est le moins cher', 3: 'Le végétarien concerne Bella Cucina' }, explain: '« they can only seat thirty people, and we’re expecting about forty-five » ⇒ trop petit.' },
+        { text: 'What will the man most likely do this afternoon?', choices: ['Visit the Tokyo office', 'Call a restaurant to negotiate the price', 'Send invitations to the guests', 'Cancel a reservation'], answer: 1, trap: 'Action future', explain: '« I could call them this afternoon and ask if they’d lower the price ».' }
+      ]
+    },
+    {
+      id: 'p34_02', cat: 't_p34', part: 4,
+      script: [
+        { s: 'N', t: 'Good morning, everyone, and welcome to the Hartwell Science Museum. Before we begin today’s tour, a few quick reminders. Photography is allowed throughout the museum, but please don’t use a flash in the ancient manuscripts gallery, as the light can damage the documents. Our tour will last about ninety minutes and will end at the gift shop on the ground floor, where you can use the discount coupon included in your ticket. Finally, due to maintenance work, the planetarium is closed today, but your ticket remains valid for a free visit any time this month.' }
+      ],
+      questions: [
+        { text: 'Who most likely is the speaker?', choices: ['A museum tour guide', 'A shop manager', 'A professional photographer', 'A maintenance worker'], answer: 0, trap: 'Identité du locuteur', traps: { 1: 'Mot entendu (gift shop) détourné', 3: 'Mot entendu (maintenance) détourné' }, explain: '« welcome to… Before we begin today’s tour » ⇒ guide.' },
+        { text: 'What are listeners asked not to do in the manuscripts gallery?', choices: ['Touch the documents', 'Use a flash', 'Speak loudly', 'Eat or drink'], answer: 1, trap: 'Réponse plausible non entendue', traps: { 0: 'Plausible mais jamais mentionné' }, explain: '« please don’t use a flash in the ancient manuscripts gallery ».' },
+        { text: 'What does the speaker say about the planetarium?', choices: ['It has a new show.', 'It requires an extra ticket.', 'It can be visited later at no cost.', 'It is located on the ground floor.'], answer: 2, trap: 'Paraphrase', traps: { 3: 'Détail réattribué : c’est la boutique qui est au rez-de-chaussée' }, explain: '« your ticket remains valid for a free visit any time this month » ⇒ later, at no cost.' }
+      ]
+    },
+    {
+      id: 'p34_03', cat: 't_p34', part: 3,
+      script: [
+        { s: 'M', t: 'Hello, I ordered a laptop from your website last week, and the tracking information says it was delivered yesterday, but I never received it.' },
+        { s: 'W', t: 'I’m sorry to hear that. Could you give me your order number?' },
+        { s: 'M', t: 'Sure, it’s four, seven, two, nine, one.' },
+        { s: 'W', t: 'Thank you. I see the package was left at the reception desk of your building. Our drivers sometimes do that when no one answers the door.' },
+        { s: 'M', t: 'Oh, I didn’t know that. I’ll check with the front desk on my way out.' },
+        { s: 'W', t: 'And if it isn’t there, just call us back and we’ll send you a replacement at no charge.' }
+      ],
+      questions: [
+        { text: 'Where does the woman most likely work?', choices: ['At an online store’s customer service department', 'At a computer repair shop', 'At a bank', 'At a hotel reception desk'], answer: 0, trap: 'Lieu de travail', traps: { 3: 'Mot entendu (reception desk) détourné', 1: 'Mot associé (laptop)' }, explain: 'Commande sur le site, numéro de commande, suivi de colis ⇒ service client d’une boutique en ligne.' },
+        { text: 'What does the woman say about the package?', choices: ['It was damaged.', 'It was left at a reception desk.', 'It will arrive tomorrow.', 'It was sent to the wrong city.'], answer: 1, trap: 'Détail précis', explain: '« the package was left at the reception desk of your building ».' },
+        { text: 'What does the woman offer to do?', choices: ['Refund the man’s money', 'Send another laptop for free if needed', 'Call the building manager', 'Give him a discount on his next order'], answer: 1, trap: 'Paraphrase de l’offre', traps: { 0: 'Plausible mais non proposé (remplacement ≠ remboursement)' }, explain: '« we’ll send you a replacement at no charge » ⇒ another laptop for free.' }
+      ]
+    }
+  ]
+};
+if (typeof module !== 'undefined') module.exports = BANK;
+
+</script>
+<script>
+/* ==========================================================================
+   ANTISCROLL — application
+   ========================================================================== */
+(() => {
+'use strict';
+
+/* ------------------------------ Utilitaires ------------------------------ */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const LET = 'ABCDE';
+const mmss = ms => { ms = Math.max(0, ms); const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const secs = ms => ms == null ? '—' : (ms / 1000).toFixed(ms < 10000 ? 1 : 0).replace('.', ',') + ' s';
+const dayKey = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const yesterdayKey = () => { const d = new Date(); d.setDate(d.getDate() - 1); return dayKey(d); };
+const fmtDate = t => new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) + ' ' + new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+const pctS = x => Math.round(x * 100) + ' %';
+
+/* ------------------------------ Catégories ------------------------------- */
+const CATS = {
+  tm_comp: { n: 'Compréhension', s: 'Compr.', ex: 'tm', d: 'Textes · lecture fine' },
+  tm_calc: { n: 'Calcul', s: 'Calcul', ex: 'tm', d: '% · vitesses · ratios', gen: true },
+  tm_rais: { n: 'Raisonnement', s: 'Rais.', ex: 'tm', d: 'Argumentation · logique verbale' },
+  tm_cm: { n: 'Conditions minimales', s: 'Cond. min.', ex: 'tm', d: 'Options officielles A–E', gen: true },
+  tm_expr: { n: 'Expression', s: 'Expr.', ex: 'tm', d: 'Grammaire · vocabulaire' },
+  tm_log: { n: 'Logique', s: 'Logique', ex: 'tm', d: 'Suites · alphanumérique', gen: true },
+  t_p5: { n: 'Part 5 · Phrases', s: 'P5', ex: 'toeic', sec: 'R', target: 20, budget: 30 },
+  t_p7: { n: 'Part 7 · Textes', s: 'P7', ex: 'toeic', sec: 'R', target: 60, budget: 90 },
+  t_p2: { n: 'Part 2 · Q/R', s: 'P2', ex: 'toeic', sec: 'L', listen: true },
+  t_p34: { n: 'Part 3-4 · Dialogues', s: 'P3-4', ex: 'toeic', sec: 'L', listen: true }
+};
+const TM_CATS = ['tm_comp', 'tm_calc', 'tm_rais', 'tm_cm', 'tm_expr', 'tm_log'];
+const isTM = c => CATS[c] && CATS[c].ex === 'tm';
+const nChoices = c => isTM(c) ? 5 : c === 't_p2' ? 3 : 4;
+const TM_TARGET = 60000, TM_BUDGET = 80000; // 60 s = rythme cible ; 80 s = budget réel (20 min / 15)
+
+/* --------------------------------- État ---------------------------------- */
+const KEY = 'antiscroll.v1';
+const DEF = () => ({ v: 1, created: Date.now(), disp: {}, settings: { mute: false, rate: 1 }, sessions: [], recent: {}, totals: {}, errors: {}, imported: [], seen: {}, streak: { count: 0, last: null, best: 0 }, antiScroll: 0, xp: 0, milestones: {}, history: [], eliminated: 0 });
+function hydrate(o) {
+  const d = DEF();
+  const s = Object.assign(d, o || {});
+  s.settings = Object.assign(DEF().settings, (o && o.settings) || {});
+  s.streak = Object.assign(DEF().streak, (o && o.streak) || {});
+  ['recent', 'totals', 'errors', 'seen', 'milestones', 'disp'].forEach(k => { if (!s[k] || typeof s[k] !== 'object' || Array.isArray(s[k])) s[k] = {}; });
+  ['sessions', 'imported', 'history'].forEach(k => { if (!Array.isArray(s[k])) s[k] = []; });
+  return s;
+}
+function load() { try { const r = localStorage.getItem(KEY); return hydrate(r ? JSON.parse(r) : null); } catch (e) { return DEF(); } }
+let S = load();
+function save() {
+  if (S.sessions.length > 400) S.sessions = S.sessions.slice(-400);
+  if (S.history.length > 300) S.history = S.history.slice(-300);
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('⚠️', 'Stockage plein', 'Exporte ta sauvegarde puis supprime des questions importées.'); }
+}
+
+/* ---------------------------- Banque de questions ------------------------ */
+function normTraps(t, n) {
+  const a = new Array(n).fill(null);
+  if (Array.isArray(t)) t.slice(0, n).forEach((x, i) => { a[i] = x ? String(x) : null; });
+  else if (t && typeof t === 'object') Object.keys(t).forEach(k => { const i = /^[A-E]$/i.test(k) ? k.toUpperCase().charCodeAt(0) - 65 : +k; if (i >= 0 && i < n && t[k]) a[i] = String(t[k]); });
+  return a;
+}
+function normQ(q) {
+  const n = q.cat === 't_p2' ? 3 : q.choices.length;
+  const o = Object.assign({}, q, { traps: normTraps(q.traps, n) });
+  o.traps[o.answer] = null;
+  return o;
+}
+let CACHE = null;
+function buildCache() {
+  const qs = [], sets = [];
+  BANK.questions.forEach(q => {
+    const o = normQ(q);
+    if (q.pid) { const p = BANK.passages[q.pid]; o.passage = p.text; o.ptitle = p.title; }
+    o.src = 'bank'; qs.push(o);
+  });
+  BANK.sets.forEach(s => sets.push(normSet(s, 'bank')));
+  S.imported.forEach(e => { if (e.kind === 'set') sets.push(normSet(e, 'import')); else qs.push(Object.assign(normQ(e), { src: 'import' })); });
+  CACHE = { qs, sets };
+}
+function normSet(s, src) {
+  return { id: s.id, cat: 't_p34', part: s.part || 3, script: s.script || [], audioFile: s.audioFile || null, src, kind: 'set',
+    qs: s.questions.map((q, i) => Object.assign(normQ(Object.assign({}, q, { cat: 't_p34' })), { id: q.id || (s.id + '_' + (i + 1)), setId: s.id })) };
+}
+const allQ = cat => { if (!CACHE) buildCache(); return CACHE.qs.filter(q => q.cat === cat); };
+const allSets = () => { if (!CACHE) buildCache(); return CACHE.sets; };
+const availCount = cat => cat === 't_p34' ? allSets().reduce((a, s) => a + s.qs.length, 0) : allQ(cat).length;
+
+function bankPick(cat, n) {
+  const pool = allQ(cat);
+  if (!pool.length) return [];
+  if (pool.some(q => q.pid)) { // textes : on garde les questions d'un même texte groupées et dans l'ordre
+    const g = {};
+    pool.forEach(q => { const k = q.pid || q.id; (g[k] = g[k] || []).push(q); });
+    const seenG = k => Math.min.apply(null, g[k].map(q => S.seen[q.id] || 0));
+    const keys = shuffle(Object.keys(g)).sort((a, b) => seenG(a) - seenG(b));
+    const out = [];
+    for (const k of keys) { if (out.length >= n) break; out.push.apply(out, g[k].slice(0, n - out.length)); }
+    return out;
+  }
+  return shuffle(pool).sort((a, b) => (S.seen[a.id] || 0) - (S.seen[b.id] || 0)).slice(0, n);
+}
+function setPick(n) { return shuffle(allSets()).sort((a, b) => (S.seen[a.id] || 0) - (S.seen[b.id] || 0)).slice(0, n); }
+function genQ(cat) { const q = GEN.generate(cat); return q ? normQ(q) : null; }
+
+/* ------------------------------ Sons (Web Audio) ------------------------- */
+const SFX = (() => {
+  let ctx = null;
+  function ac() {
+    if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; try { ctx = new C(); } catch (e) { return null; } }
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    return ctx;
+  }
+  function tone(f, t0, d, type, vol, f2) {
+    const c = ac(); if (!c) return;
+    const t = c.currentTime + t0, o = c.createOscillator(), g = c.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(f, t);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.15, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d + 0.03);
+  }
+  function noise(t0, d, vol) {
+    const c = ac(); if (!c) return;
+    const b = c.createBuffer(1, Math.floor(c.sampleRate * d), c.sampleRate), ch = b.getChannelData(0);
+    for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / ch.length, 3);
+    const s = c.createBufferSource(), g = c.createGain(), f = c.createBiquadFilter();
+    f.type = 'highpass'; f.frequency.value = 2500; g.gain.value = vol;
+    s.buffer = b; s.connect(f); f.connect(g); g.connect(c.destination); s.start(c.currentTime + t0);
+  }
+  const on = () => !S.settings.mute;
+  return {
+    unlock() { ac(); },
+    ok(combo) { if (!on()) return; const b = 620 * Math.pow(1.059, Math.min(combo || 1, 10) * 2); noise(0, 0.03, 0.12); tone(b, 0, 0.09, 'triangle', 0.16); tone(b * 1.5, 0.045, 0.13, 'sine', 0.1); },
+    err() { if (!on()) return; tone(150, 0, 0.2, 'square', 0.045, 105); tone(156, 0, 0.2, 'sawtooth', 0.03, 110); },
+    end() { if (!on()) return; [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, i * 0.09, 0.28, 'triangle', 0.13)); tone(1318.5, 0.38, 0.45, 'sine', 0.08); },
+    badge() { if (!on()) return; [880, 1108.7, 1318.5, 1760].forEach((f, i) => tone(f, i * 0.06, 0.22, 'sine', 0.09)); },
+    tick() { if (!on()) return; tone(1400, 0, 0.035, 'sine', 0.05); }
+  };
+})();
+
+/* ------------------- Lecteur audio hybride (MP3 / synthèse) -------------- */
+const AUD = (() => {
+  const el = new Audio();
+  el.preload = 'auto'; el.setAttribute('playsinline', ''); el.setAttribute('webkit-playsinline', '');
+  const SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+  const exist = new Map();
+  const hasTTS = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+  let voices = [], token = 0, poll = null, timer = null;
+  function loadVoices() { if (!hasTTS) return; try { voices = speechSynthesis.getVoices().filter(v => /^en[-_]/i.test(v.lang)); } catch (e) { voices = []; } }
+  if (hasTTS) { loadVoices(); try { speechSynthesis.addEventListener('voiceschanged', loadVoices); } catch (e) { speechSynthesis.onvoiceschanged = loadVoices; } }
+  function unlock() {
+    try { el.src = SILENT; const p = el.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+    if (hasTTS) { try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {} }
+  }
+  async function hasFile(url) {
+    if (exist.has(url)) return exist.get(url);
+    let ok = false;
+    if (/^https?:$/.test(location.protocol)) {
+      try { const r = await fetch(url, { method: 'HEAD', cache: 'no-store' }); ok = r.ok && !/text\/html/i.test(r.headers.get('content-type') || ''); } catch (e) { ok = false; }
+    }
+    exist.set(url, ok); return ok;
+  }
+
+  /* ---- Choix des voix : on classe toutes les voix anglaises de l'appareil ---- */
+  // Voix « gadget » ou robotiques d'Apple/Edge, à ne jamais utiliser.
+  const NOVELTY = /(albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|\bfred\b|junior|kathy|ralph|rocko|grandma|grandpa|eddy|\bflo\b|reed|sandy|shelley|hysterical|deranged)/i;
+  const QUALITY = /(natural|neural|premium|enhanced|améliorée|google|siri|online)/i;
+  const KNOWN = {
+    'en-US': { M: /(aaron|evan|nathan|\btom\b|\balex\b|guy|andrew|christopher|eric|davis|tony|brian|roger|steffan)/i, W: /(samantha|\bava\b|allison|susan|nicky|zoe|jenny|aria|michelle|emma|joelle|ana\b)/i },
+    'en-GB': { M: /(daniel|arthur|oliver|ryan|thomas|george|malcolm|james)/i, W: /(serena|kate|martha|sonia|libby|hazel|stephanie|catherine|maisie)/i },
+    'en-AU': { M: /(gordon|\blee\b|william|james)/i, W: /(karen|catherine|natasha|matilda|hayley)/i },
+    'en-CA': { M: /(liam)/i, W: /(clara)/i },
+    'en-IE': { M: /(connor)/i, W: /(moira|emily)/i }
+  };
+  const ANY_M = /(aaron|evan|nathan|\btom\b|\balex\b|guy|andrew|christopher|eric|davis|tony|brian|roger|daniel|arthur|oliver|ryan|thomas|george|malcolm|james|gordon|\blee\b|william|liam|connor|rishi|male)/i;
+  const ANY_W = /(samantha|\bava\b|allison|susan|nicky|zoe|jenny|aria|michelle|emma|serena|kate|martha|sonia|libby|hazel|stephanie|catherine|karen|natasha|matilda|hayley|clara|moira|emily|tessa|veena|female)/i;
+  const norm = v => v.lang.replace('_', '-');
+  function score(v, acc, sex) {
+    const n = v.name;
+    if (NOVELTY.test(n)) return -1000;
+    let s = 0;
+    if (norm(v).indexOf(acc) === 0) s += 60; else s += 10;
+    if (QUALITY.test(n)) s += 35;
+    const k = KNOWN[norm(v).slice(0, 5)];
+    if (k && k[sex] && k[sex].test(n)) s += 25;
+    if (sex === 'M' ? ANY_W.test(n) : ANY_M.test(n)) s -= 45;   // mauvais genre probable
+    if (v.localService) s += 2;
+    return s;
+  }
+  function voiceFor(acc, sex, avoid) {
+    if (!voices.length) loadVoices();
+    const ranked = voices.map(v => ({ v, s: score(v, acc, sex) })).filter(x => x.s > -500).sort((a, b) => b.s - a.s);
+    const pick = ranked.find(x => !avoid || !avoid.includes(x.v)) || ranked[0];
+    return pick ? pick.v : null;
+  }
+  const ACC = ['en-US', 'en-GB', 'en-AU', 'en-CA'];
+  const hash = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+  // Attribue un accent et un genre à chaque rôle ; accents différents pour chaque locuteur.
+  function castFor(id) {
+    const k = hash(id), cast = {}, used = [];
+    const roles = { M: ['M', 0], W: ['W', 1], M2: ['M', 2], W2: ['W', 3], Q: [k % 2 ? 'M' : 'W', 0], A: [k % 2 ? 'W' : 'M', 1], N: [k % 3 ? 'W' : 'M', 0] };
+    Object.keys(roles).forEach(r => {
+      const [sex, off] = roles[r];
+      const acc = ACC[(k + off) % 4];
+      const v = voiceFor(acc, sex, r === 'Q' || r === 'N' ? null : used);
+      if (v && r !== 'Q' && r !== 'A' && r !== 'N') used.push(v);
+      cast[r] = { v, sex, acc };
+    });
+    if (cast.A.v && cast.A.v === cast.Q.v) cast.A.v = voiceFor(cast.A.acc, cast.A.sex, [cast.Q.v]) || cast.A.v;
+    return cast;
+  }
+  const sentences = t => (String(t).match(/[^.!?]+[.!?]+["”’)]?\s*|[^.!?]+$/g) || [String(t)]).map(x => x.trim()).filter(Boolean);
+  function stop() {
+    token++; clearInterval(poll); clearTimeout(timer);
+    try { el.pause(); } catch (e) {}
+    if (hasTTS) { try { speechSynthesis.cancel(); } catch (e) {} }
+  }
+  // lines : [{ role, text, pause? }] — une utterance par phrase, pauses réalistes entre les tours.
+  function speak(id, lines, rate, cb) {
+    stop(); const my = token;
+    if (!hasTTS) { cb.onerror && cb.onerror('Synthèse vocale indisponible sur ce navigateur'); return; }
+    const cast = castFor(id);
+    const segs = [];
+    lines.forEach((ln, li) => {
+      const ss = sentences(ln.text), next = lines[li + 1];
+      ss.forEach((txt, si) => {
+        const last = si === ss.length - 1;
+        const pause = !last ? 120 : ln.pause != null ? ln.pause : next && next.role !== ln.role ? 350 : 200;
+        segs.push({ txt, c: cast[ln.role] || cast.N, pause });
+      });
+    });
+    let i = 0, started = false;
+    const begin = () => { if (!started && my === token) { started = true; cb.onstart && cb.onstart(); } };
+    function nextSeg() {
+      if (my !== token) return;
+      if (i >= segs.length) { cb.onend && cb.onend(); return; }
+      const sg = segs[i++];
+      const u = new SpeechSynthesisUtterance(sg.txt);
+      if (sg.c.v) { u.voice = sg.c.v; u.lang = sg.c.v.lang; } else u.lang = sg.c.acc;
+      const natural = sg.c.v && (QUALITY.test(sg.c.v.name) || ((KNOWN[norm(sg.c.v).slice(0, 5)] || {})[sg.c.sex] || /$^/).test(sg.c.v.name));
+      u.rate = clamp((natural ? 1.0 : 0.95) * rate, 0.5, 2);
+      u.pitch = 1;
+      let done = false, seen = false, idle = 0; const t0 = Date.now();
+      const fin = () => { if (done || my !== token) return; done = true; clearInterval(poll); timer = setTimeout(nextSeg, sg.pause); };
+      u.onstart = () => { seen = true; begin(); };
+      u.onend = fin; u.onerror = fin;
+      speechSynthesis.speak(u);
+      // Surveillance (onend est peu fiable sur iOS).
+      clearInterval(poll);
+      poll = setInterval(() => {
+        if (my !== token) { clearInterval(poll); return; }
+        if (speechSynthesis.speaking) { seen = true; begin(); idle = 0; }
+        else if (seen) { if (++idle >= 2) fin(); }
+        else if (Date.now() - t0 > 2600) {
+          if (!started) { clearInterval(poll); try { speechSynthesis.cancel(); } catch (e) {} cb.onblocked && cb.onblocked(); }
+          else fin();
+        }
+      }, 150);
+    }
+    nextSeg();
+  }
+  function playFile(url, rate, cb) {
+    stop(); const my = token;
+    el.onplaying = () => { if (my !== token) return; el.playbackRate = rate; cb.onstart && cb.onstart(); };
+    el.onended = () => { if (my === token) cb.onend && cb.onend(); };
+    el.onerror = () => { if (my === token) cb.onfileerror && cb.onfileerror(); };
+    el.src = url; el.defaultPlaybackRate = rate; el.playbackRate = rate;
+    try { el.preservesPitch = true; el.webkitPreservesPitch = true; } catch (e) {}
+    const p = el.play();
+    if (p && p.catch) p.catch(err => { if (my !== token) return; if (err && err.name === 'NotAllowedError') cb.onblocked && cb.onblocked(); else cb.onfileerror && cb.onfileerror(); });
+  }
+  // item : { id, audioFile?, lines:[{role,text,pause?}] } ; cb : onmode, onstart, onend, onblocked, onerror
+  async function play(item, rate, cb) {
+    const url = item.audioFile ? item.audioFile : 'audio/' + item.id + '.mp3';
+    const file = await hasFile(url);
+    if (file) {
+      cb.onmode && cb.onmode('mp3');
+      playFile(url, rate, Object.assign({}, cb, { onfileerror: () => { exist.set(url, false); cb.onmode && cb.onmode('tts'); speak(item.id, item.lines, rate, cb); } }));
+    } else {
+      cb.onmode && cb.onmode('tts');
+      if (!item.lines || !item.lines.length) { cb.onerror && cb.onerror('Pas de fichier audio ni de transcription'); return; }
+      speak(item.id, item.lines, rate, cb);
+    }
+  }
+  function setRate(r) { try { el.playbackRate = r; el.defaultPlaybackRate = r; } catch (e) {} }
+  // Pour le diagnostic : voix retenues pour un id.
+  function describe(id) { const c = castFor(id); const o = {}; Object.keys(c).forEach(r => { o[r] = c[r].v ? c[r].v.name + ' (' + c[r].v.lang + ')' : 'défaut ' + c[r].acc; }); return o; }
+  return { play, stop, unlock, setRate, hasTTS, describe, _score: score };
+})();
+
+/* ----------------------------- Projections ------------------------------- */
+// Notation v2 : fenêtre de 80 réponses, décroissance 0,97, ancrage fort (8 réponses fictives
+// à 50 %), temps médian, aucune recopie vers les sous-tests non mesurés, score affiché lissé.
+const SC = { WIN: 80, DECAY: 0.97, PRIOR_W: 8, PRIOR: 0.5, BASE: 0.5, EMA: 0.3 };
+const median = a => { if (!a.length) return null; const b = a.slice().sort((x, y) => x - y), m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
+function catPerf(cats) {
+  cats = [].concat(cats);
+  let arr = [];
+  cats.forEach(c => (S.recent[c] || []).forEach(x => arr.push(Object.assign({ c }, x))));
+  if (!arr.length) return null;
+  arr.sort((a, b) => a.d - b.d); arr = arr.slice(-SC.WIN);
+  let sw = 0, so = 0;
+  const n = arr.length, ts = [], rs = [];
+  arr.forEach((x, i) => {
+    const w = Math.pow(SC.DECAY, n - 1 - i);
+    sw += w; so += w * x.ok;
+    if (x.t != null) {
+      ts.push(x.t);
+      const tgt = isTM(x.c) ? TM_TARGET : (CATS[x.c].target || 0) * 1000;
+      if (tgt) rs.push(x.t / tgt);
+    }
+  });
+  const acc = (so + SC.PRIOR_W * SC.PRIOR) / (sw + SC.PRIOR_W);
+  const rawAcc = so / sw;
+  const avgT = median(ts);            // médiane : une question bloquée ne fait plus chuter le score
+  const ratio = median(rs);
+  let comp = 1;
+  if (avgT) {
+    if (cats.every(isTM)) comp = Math.min(1, TM_BUDGET / avgT);
+    else { const b = cats.map(c => CATS[c].budget).filter(Boolean); if (b.length) comp = Math.min(1, (b.reduce((a, x) => a + x, 0) / b.length) * 1000 / avgT); }
+  }
+  return { n, acc, rawAcc, avgT, ratio, comp, p: acc * comp };
+}
+function calcProjections() {
+  const tmP = TM_CATS.map(c => ({ c, perf: catPerf(c) }));
+  const measured = tmP.filter(x => x.perf);
+  let tm = null;
+  if (measured.length) {
+    const score = Math.round(100 * tmP.reduce((a, x) => a + (x.perf ? x.perf.p : SC.BASE), 0));
+    tm = { score: clamp(score, 0, 600), cov: measured.length, solid: tmP.filter(x => x.perf && x.perf.n >= 5).length };
+  }
+  const part = c => { const p = catPerf(c); return p ? { p: CATS[c].listen ? p.acc : p.p, n: p.n } : null; };
+  const comb = (a, wa, b, wb) => a && b ? (a.p * wa + b.p * wb) / (wa + wb) : a ? a.p : b ? b.p : null;
+  const R = comb(part('t_p5'), 46, part('t_p7'), 54), Lq = comb(part('t_p2'), 25, part('t_p34'), 69);
+  let toeic = null;
+  if (R != null || Lq != null) {
+    const sR = clamp(5 + 490 * (R != null ? R : SC.BASE), 5, 495), sL = clamp(5 + 490 * (Lq != null ? Lq : SC.BASE), 5, 495);
+    toeic = { score: sR + sL, R: sR, L: sL, cov: (R != null) + (Lq != null) };
+  }
+  return { tm, toeic };
+}
+const r5 = x => Math.round(x / 5) * 5;
+// Lissage exponentiel du score affiché, mis à jour une fois par session.
+function updateDisplay() {
+  const C = calcProjections(), d = S.disp;
+  const ema = (old, nv) => nv == null ? old : old == null ? nv : (1 - SC.EMA) * old + SC.EMA * nv;
+  if (C.tm) d.tm = ema(d.tm, C.tm.score);
+  if (C.toeic) { d.R = ema(d.R, C.toeic.R); d.L = ema(d.L, C.toeic.L); }
+}
+function projections() {
+  const C = calcProjections(), d = S.disp;
+  if (C.tm && d.tm == null) d.tm = C.tm.score;              // première estimation
+  if (C.toeic && d.R == null) { d.R = C.toeic.R; d.L = C.toeic.L; }
+  const tm = C.tm && Object.assign({}, C.tm, { score: Math.round(d.tm), raw: C.tm.score });
+  let toeic = null;
+  if (C.toeic) { const R = clamp(r5(d.R), 5, 495), L = clamp(r5(d.L), 5, 495); toeic = Object.assign({}, C.toeic, { R, L, score: R + L, raw: r5(C.toeic.R) + r5(C.toeic.L) }); }
+  return { tm, toeic };
+}
+
+/* ----------------------------- Jalons & XP ------------------------------- */
+const MILES = [
+  { id: 'sprint1', ic: '⏱️', n: '1er Sprint 20 min', d: 'Terminer un Sprint TAGE MAGE complet' },
+  { id: 'sniper', ic: '🎯', n: 'Sniper < 55 s/question', d: 'Sprint TM complet, < 55 s/q et ≥ 60 %' },
+  { id: 'week', ic: '🔥', n: '7 jours sans craquer', d: 'Streak de 7 jours' },
+  { id: 'calc80', ic: '🧮', n: '80 %+ en Calcul', d: 'Sprint Calcul complet à 80 % ou plus' },
+  { id: 'tm380', ic: '📈', n: 'TM projeté > 380', d: '≥ 4 sous-tests mesurés (5 q chacun)' },
+  { id: 'tm420', ic: '🚀', n: 'TM projeté > 420', d: '≥ 4 sous-tests mesurés (5 q chacun)' },
+  { id: 'toeic850', ic: '🇬🇧', n: 'TOEIC projeté > 850', d: 'Reading et Listening mesurés' },
+  { id: 'traps10', ic: '🪤', n: '10 pièges éliminés', d: 'Sortir 10 questions du carnet' },
+  { id: 'audio115', ic: '🎧', n: 'Audio 1.15× validé', d: 'Session Listening à 1.15× avec ≥ 70 %' },
+  { id: 'import', ic: '📥', n: 'Annales importées', d: 'Importer au moins une question' }
+];
+const lvlThr = L => 50 * L * (L + 1);
+function level(xp) { let L = 0; while (xp >= lvlThr(L + 1)) L++; return { lv: L + 1, cur: xp - lvlThr(L), need: lvlThr(L + 1) - lvlThr(L) }; }
+function unlock(id) {
+  if (S.milestones[id]) return false;
+  S.milestones[id] = Date.now(); S.xp += 50;
+  const m = MILES.find(x => x.id === id);
+  setTimeout(() => { SFX.badge(); toast(m.ic, 'Jalon débloqué : ' + m.n, '+50 XP', 'ms'); }, 600);
+  return true;
+}
+function streakNow() { const s = S.streak; return s.last === dayKey() || s.last === yesterdayKey() ? s.count : 0; }
+
+/* ------------------------------ Carnet de pièges ------------------------- */
+function trapFor(q, choice) {
+  if (choice == null || choice < 0) return 'Non répondu (temps écoulé)';
+  return (q.traps && q.traps[choice]) || q.trap || 'Erreur de raisonnement';
+}
+function stripSet(set) { return set ? { id: set.id, cat: 't_p34', part: set.part, script: set.script, audioFile: set.audioFile } : null; }
+function errAdd(q, choice, set) {
+  const e = S.errors[q.id], tr = trapFor(q, choice);
+  if (e) { e.streak = 0; e.fails++; e.last = Date.now(); e.trap = tr; return; }
+  const qq = Object.assign({}, q); delete qq.src;
+  S.errors[q.id] = { id: q.id, cat: q.cat, q: qq, set: stripSet(set), trap: tr, streak: 0, fails: 1, added: Date.now(), last: Date.now() };
+}
+function errHit(q) {
+  const e = S.errors[q.id]; if (!e) return null;
+  e.streak++; e.last = Date.now();
+  if (e.streak >= 2) { delete S.errors[q.id]; S.eliminated++; return 'out'; }
+  return 'up';
+}
+const errCount = () => Object.keys(S.errors).length;
+
+/* -------------------------------- Toasts --------------------------------- */
+function toast(ic, title, sub, cls) {
+  const t = document.createElement('div');
+  t.className = 'toast ' + (cls || '');
+  t.innerHTML = `<span class="ic">${ic}</span><div>${esc(title)}${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
+  $('#toasts').appendChild(t);
+  setTimeout(() => { t.classList.add('fade-out'); setTimeout(() => t.remove(), 420); }, cls === 'ms' ? 3600 : 2400);
+}
+
+/* ------------------------------- Header ---------------------------------- */
+const ICON_SND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
+const ICON_MUTE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="m17 9 5 6m0-6-5 6"/></svg>';
+function renderHeader() {
+  const st = streakNow();
+  const h = $('#hStreak'); h.textContent = '🔥 ' + st; h.classList.toggle('hot', st > 0);
+  $('#hLvl').textContent = 'Niv. ' + level(S.xp).lv;
+  const b = $('#btnMute'); b.innerHTML = S.settings.mute ? ICON_MUTE : ICON_SND; b.classList.toggle('off', S.settings.mute);
+  b.setAttribute('aria-label', S.settings.mute ? 'Réactiver le son' : 'Couper le son');
+  const n = errCount(), bd = $('#tabBadge'); bd.hidden = !n; bd.textContent = n > 99 ? '99+' : n;
+}
+$('#btnMute').addEventListener('click', () => { S.settings.mute = !S.settings.mute; save(); renderHeader(); if (!S.settings.mute) SFX.tick(); });
+
+/* -------------------------------- Navigation ----------------------------- */
+let TAB = 'home';
+const VIEWS = { home: renderHome, train: renderTrain, carnet: renderCarnet, stats: renderStats, more: renderMore };
+function show(tab) {
+  TAB = tab;
+  $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  $$('.view').forEach(v => { v.hidden = v.id !== 'v-' + tab; });
+  VIEWS[tab]();
+  renderHeader();
+  window.scrollTo(0, 0);
+}
+$$('#tabs button').forEach(b => b.addEventListener('click', () => show(b.dataset.tab)));
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-go]');
+  if (a) { show(a.dataset.go); return; }
+  const s = e.target.closest('[data-start]');
+  if (s) { const [mode, cat, n] = s.dataset.start.split(':'); startSession({ mode, cat: cat || null, n: n ? +n : null }); }
+});
+
+/* --------------------------------- Accueil ------------------------------- */
+function deltaSince(key, days) {
+  const P = projections()[key], hs = S.history.filter(h => h[key] != null);
+  if (!P || hs.length < 2) return '';
+  const cut = Date.now() - days * 864e5;
+  let past = null; hs.forEach(h => { if (h.t <= cut) past = h; });
+  if (!past) past = hs[0];
+  const d = P.score - past[key];
+  return d ? ` · <span class="delta ${d > 0 ? 'up' : 'dn'}">${d > 0 ? '▲ +' : '▼ '}${d}</span> en 7 j` : '';
+}
+function renderHome() {
+  const P = projections(), lv = level(S.xp);
+  const st = streakNow();
+  const nextMs = MILES.find(m => !S.milestones[m.id]);
+  const perfTag = c => { const p = catPerf(c); return p ? `<span class="acc" style="color:${p.rawAcc >= .7 ? 'var(--ok)' : p.rawAcc >= .45 ? 'var(--warn)' : 'var(--ko)'}">${pctS(p.rawAcc)}</span>` : '<small>—</small>'; };
+  const q = (start, name, sub, c) => `<button class="qbtn" data-start="${start}"><b>${name}</b><div class="row"><small>${sub}</small><span class="sp"></span>${c ? perfTag(c) : ''}</div></button>`;
+  $('#v-home').innerHTML = `
+    <div class="proj">
+      <div class="card tmc"><div class="lbl">TAGE MAGE</div>
+        <div class="big num">${P.tm ? P.tm.score : '—'}<small>/600</small></div>
+        <div class="sub">${P.tm ? `${P.tm.cov}/6 mesurés${deltaSince('tm', 7)}` : 'Fais un sprint pour estimer'}</div></div>
+      <div class="card toc"><div class="lbl">TOEIC</div>
+        <div class="big num">${P.toeic ? P.toeic.score : '—'}<small>/990</small></div>
+        <div class="sub">${P.toeic ? `L ${P.toeic.L} · R ${P.toeic.R}${P.toeic.cov < 2 ? ' · partiel' : ''}${deltaSince('toeic', 7)}` : 'Fais une session pour estimer'}</div></div>
+    </div>
+    <button class="cta" data-start="anti">
+      <span class="bolt"><svg viewBox="0 0 24 24" fill="#fff"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span>
+      <span><b>Anti-Scroll</b><span>3 questions · ~3 min · au lieu d’ouvrir un réseau</span></span>
+    </button>
+    <div class="kpis">
+      <div class="kpi"><div class="v num">${st}<span style="font-size:14px"> 🔥</span></div><div class="k">jours d’affilée${S.streak.best > st ? ` · record ${S.streak.best}` : ''}</div></div>
+      <div class="kpi"><div class="v num">${S.antiScroll}</div><div class="k">Anti-Scroll gagnés</div></div>
+      <div class="kpi"><div class="v num">${errCount()}</div><div class="k">pièges en cours</div></div>
+    </div>
+    <div class="card lvl"><div class="row"><b style="color:var(--tx)">Niveau ${lv.lv}</b><span class="sp"></span><span class="num">${lv.cur} / ${lv.need} XP</span></div><div class="bar"><i style="width:${Math.round(100 * lv.cur / lv.need)}%"></i></div></div>
+    <h2>Sprints express</h2>
+    <div class="quick">
+      ${q('sprint:tm_calc', 'Calcul', '20 min', 'tm_calc')}
+      ${q('sprint:tm_cm', 'Cond. min.', '20 min', 'tm_cm')}
+      ${q('sprint:tm_log', 'Logique', '20 min', 'tm_log')}
+      ${q('sprint:t_p5:15', 'TOEIC P5', '15 q', 't_p5')}
+      ${q('sprint:t_p2', 'TOEIC P2', 'aveugle', 't_p2')}
+      <button class="qbtn" data-start="carnet"><b>Carnet</b><div class="row"><small>${errCount()} piège${errCount() > 1 ? 's' : ''}</small></div></button>
+    </div>
+    ${nextMs ? `<h2>Prochain jalon</h2><div class="card next-ms"><span class="ms-ico">${nextMs.ic}</span><div><b>${esc(nextMs.n)}</b><div class="muted" style="font-size:12.5px">${esc(nextMs.d)}</div></div></div>` : ''}
+  `;
+}
+
+/* --------------------------------- Sprint -------------------------------- */
+function renderTrain() {
+  const perf = c => { const p = catPerf(c); return p ? `${pctS(p.rawAcc)} · ${secs(p.avgT)}` : 'pas encore mesuré'; };
+  const card = (start, c, extra) => {
+    const avail = CATS[c].gen ? '∞ générées' : availCount(c) + ' en banque';
+    return `<button class="st" data-start="${start}"><span class="row"><span class="tag ${isTM(c) ? 'tm' : 'to'}">${CATS[c].s}</span></span><b>${extra || CATS[c].n}</b><small>${CATS[c].d || ''}</small><span class="ft"><span>${avail}</span><span>${perf(c)}</span></span></button>`;
+  };
+  $('#v-train').innerHTML = `
+    <h2>TAGE MAGE · format officiel</h2>
+    <p class="fmt">15 questions · 20 min chrono strict · pas de retour · 5 choix · +4 / 0 / 0</p>
+    <div class="sub-grid">${TM_CATS.map(c => card('sprint:' + c, c)).join('')}</div>
+    <h2>TOEIC Reading</h2>
+    <div class="sub-grid">
+      ${card('sprint:t_p5:15', 't_p5', 'Part 5 · 15 phrases')}
+      ${card('sprint:t_p5:30', 't_p5', 'Part 5 · 30 phrases')}
+      ${card('sprint:t_p7', 't_p7')}
+    </div>
+    <h2>TOEIC Listening</h2>
+    <div class="sub-grid">
+      ${card('sprint:t_p2', 't_p2', 'Part 2 · mode aveugle')}
+      ${card('sprint:t_p34', 't_p34', 'Part 3-4 · mode chasseur')}
+    </div>
+    <div class="card" style="margin-top:10px">
+      <div class="row"><b style="font-size:14px">Vitesse audio</b><span class="sp"></span>
+        <div class="seg" id="rateSeg"><button data-rate="1">1.0×</button><button data-rate="1.15">1.15×</button></div></div>
+      <p class="muted" style="font-size:12.5px;margin:8px 0 0">MP3 lu si <code>audio/&lt;id&gt;.mp3</code> existe à côté de l’app, sinon synthèse vocale en-US / en-GB. En Sprint, une seule écoute.</p>
+    </div>`;
+  const seg = $('#rateSeg');
+  const upd = () => $$('button', seg).forEach(b => b.classList.toggle('on', +b.dataset.rate === S.settings.rate));
+  upd();
+  seg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.settings.rate = +b.dataset.rate; save(); upd(); });
+}
+
+/* --------------------------------- Carnet -------------------------------- */
+let CARNET_FILTER = 'all';
+function renderCarnet() {
+  const all = Object.values(S.errors).sort((a, b) => b.last - a.last);
+  const cats = Array.from(new Set(all.map(e => e.cat)));
+  if (CARNET_FILTER !== 'all' && !cats.includes(CARNET_FILTER)) CARNET_FILTER = 'all';
+  const list = all.filter(e => CARNET_FILTER === 'all' || e.cat === CARNET_FILTER);
+  $('#v-carnet').innerHTML = `
+    <h2>Carnet de pièges</h2>
+    <div class="kpis" style="margin-top:0">
+      <div class="kpi"><div class="v num">${all.length}</div><div class="k">en cours</div></div>
+      <div class="kpi"><div class="v num">${all.filter(e => e.streak === 1).length}</div><div class="k">à 1 réussite</div></div>
+      <div class="kpi"><div class="v num">${S.eliminated}</div><div class="k">éliminés</div></div>
+    </div>
+    <p class="fmt" style="margin:10px 2px">Une question sort du carnet après <b>2 réussites d’affilée</b>. Une erreur remet la jauge à zéro.</p>
+    ${all.length ? `
+      <button class="btn pri full" data-start="carnet${CARNET_FILTER !== 'all' ? ':' + CARNET_FILTER : ''}">Réviser ${Math.min(10, list.length)} piège${list.length > 1 ? 's' : ''}${CARNET_FILTER !== 'all' ? ' · ' + CATS[CARNET_FILTER].s : ''}</button>
+      <div class="chips" style="margin:12px 0 4px">
+        <button data-f="all" class="${CARNET_FILTER === 'all' ? 'on' : ''}">Tous · ${all.length}</button>
+        ${cats.map(c => `<button data-f="${c}" class="${CARNET_FILTER === c ? 'on' : ''}">${CATS[c].s} · ${all.filter(e => e.cat === c).length}</button>`).join('')}
+      </div>
+      ${list.map(e => `<div class="card err">
+        <div style="flex:1;min-width:0">
+          <div class="row" style="margin-bottom:5px"><span class="tag ${isTM(e.cat) ? 'tm' : 'to'}">${CATS[e.cat].s}</span><span class="dim" style="font-size:11.5px">${e.fails} erreur${e.fails > 1 ? 's' : ''}</span></div>
+          <div class="t">${esc(e.cat === 't_p2' ? (e.q.script ? e.q.script.question : 'Question audio') : e.q.text)}</div>
+          <div class="trap">⚠ ${esc(e.trap)}</div>
+          <div class="gauge"><i class="${e.streak >= 1 ? 'on' : ''}"></i><i></i><span class="dim" style="font-size:11px;margin-left:6px">maîtrise ${e.streak}/2</span></div>
+        </div>
+        <button class="icon-btn" data-del="${esc(e.id)}" aria-label="Retirer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 7h14M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
+      </div>`).join('')}
+    ` : `<div class="card empty"><b>Carnet vide</b>Chaque erreur viendra s’y ranger avec le nom de son piège.</div>`}`;
+  $$('#v-carnet [data-f]').forEach(b => b.addEventListener('click', () => { CARNET_FILTER = b.dataset.f; renderCarnet(); }));
+  $$('#v-carnet [data-del]').forEach(b => b.addEventListener('click', () => { if (confirm('Retirer cette question du carnet ?')) { delete S.errors[b.dataset.del]; save(); renderCarnet(); renderHeader(); } }));
+}
+
+/* ---------------------------------- Stats -------------------------------- */
+function lineChart(pts, color, maxScale, label) {
+  const W = 320, H = 130, pl = 30, pr = 12, pt = 12, pb = 20;
+  if (pts.length < 2) return `<div class="empty" style="padding:18px">${pts.length ? 'Encore une session pour tracer la courbe.' : 'Pas encore de données.'}</div>`;
+  const vs = pts.map(p => p.v);
+  let lo = Math.min.apply(null, vs), hi = Math.max.apply(null, vs);
+  const step = maxScale > 700 ? 50 : 25;
+  lo = Math.max(0, Math.floor((lo - step) / step) * step); hi = Math.min(maxScale, Math.ceil((hi + step) / step) * step);
+  if (hi - lo < step * 2) hi = Math.min(maxScale, lo + step * 2);
+  const X = i => pl + (W - pl - pr) * (i / (pts.length - 1)), Y = v => pt + (H - pt - pb) * (1 - (v - lo) / (hi - lo || 1));
+  const d = pts.map((p, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(p.v).toFixed(1)).join(' ');
+  const area = d + ` L${X(pts.length - 1).toFixed(1)} ${H - pb} L${pl} ${H - pb} Z`;
+  const ticks = [lo, (lo + hi) / 2, hi].map(v => Math.round(v));
+  const gid = 'g' + label;
+  const last = pts[pts.length - 1];
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Évolution ${label}">
+    <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".28"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>
+    ${ticks.map(v => `<line x1="${pl}" x2="${W - pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#242833" stroke-width="1"/><text x="${pl - 6}" y="${Y(v) + 3.5}" fill="#6B7180" font-size="9.5" text-anchor="end">${v}</text>`).join('')}
+    <path d="${area}" fill="url(#${gid})"/>
+    <path d="${d}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+    ${pts.length <= 30 ? pts.map((p, i) => `<circle cx="${X(i)}" cy="${Y(p.v)}" r="2.2" fill="${color}"/>`).join('') : ''}
+    <circle cx="${X(pts.length - 1)}" cy="${Y(last.v)}" r="4.5" fill="${color}" stroke="#0A0B0E" stroke-width="2"/>
+    <text x="${pl}" y="${H - 5}" fill="#6B7180" font-size="9.5">${new Date(pts[0].t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}</text>
+    <text x="${W - pr}" y="${H - 5}" fill="#6B7180" font-size="9.5" text-anchor="end">${pts.length} sessions</text>
+  </svg>`;
+}
+function matrixRows() {
+  const rows = TM_CATS.map(c => ({ key: c, name: CATS[c].n, ex: 'tm', perf: catPerf(c) }));
+  rows.push({ key: 'R', name: 'TOEIC Reading', sub: 'P5 + P7', ex: 'toeic', perf: catPerf(['t_p5', 't_p7']) });
+  const L = catPerf(['t_p2', 't_p34']); if (L) { L.p = L.acc; L.ratio = null; }
+  rows.push({ key: 'L', name: 'TOEIC Listening', sub: 'P2 + P3-4', ex: 'toeic', perf: L });
+  const ranked = rows.filter(r => r.perf && r.perf.n >= 5).sort((a, b) => (1 - b.perf.p) - (1 - a.perf.p)).slice(0, 2);
+  ranked.forEach(r => { r.prio = true; });
+  return rows;
+}
+function matrixSVG(rows) {
+  const W = 320, H = 210, pl = 30, pr = 10, pt = 10, pb = 26;
+  const pts = rows.filter(r => r.perf && r.perf.ratio != null);
+  const xMin = 0.4, xMax = 2;
+  const X = r => pl + (W - pl - pr) * (clamp(r, xMin, xMax) - xMin) / (xMax - xMin), Y = a => pt + (H - pt - pb) * (1 - a);
+  const x1 = X(1), y70 = Y(0.7);
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Matrice précision vitesse">
+    <rect x="${pl}" y="${pt}" width="${x1 - pl}" height="${y70 - pt}" fill="rgba(52,211,153,.07)"/>
+    <rect x="${x1}" y="${y70}" width="${W - pr - x1}" height="${H - pb - y70}" fill="rgba(251,113,133,.07)"/>
+    <line x1="${x1}" x2="${x1}" y1="${pt}" y2="${H - pb}" stroke="#303644" stroke-dasharray="3 3"/>
+    <line x1="${pl}" x2="${W - pr}" y1="${y70}" y2="${y70}" stroke="#303644" stroke-dasharray="3 3"/>
+    ${[0, .5, 1].map(a => `<text x="${pl - 5}" y="${Y(a) + 3.5}" fill="#6B7180" font-size="9" text-anchor="end">${a * 100}%</text>`).join('')}
+    <text x="${pl + 4}" y="${pt + 11}" fill="#34D399" font-size="9" font-weight="700">RAPIDE & PRÉCIS</text>
+    <text x="${W - pr - 4}" y="${H - pb - 5}" fill="#FB7185" font-size="9" font-weight="700" text-anchor="end">LENT & IMPRÉCIS</text>
+    <text x="${pl}" y="${H - 8}" fill="#6B7180" font-size="9">plus rapide</text>
+    <text x="${x1}" y="${H - 8}" fill="#6B7180" font-size="9" text-anchor="middle">rythme cible</text>
+    <text x="${W - pr}" y="${H - 8}" fill="#6B7180" font-size="9" text-anchor="end">plus lent</text>
+    ${(() => { const placed = []; return pts.map(r => { const cx = X(r.perf.ratio), cy = Y(r.perf.rawAcc); let ly = cy + 3.5; while (placed.some(p => Math.abs(p[0] - cx) < 46 && Math.abs(p[1] - ly) < 11)) ly += 11; placed.push([cx, ly]); r._ly = ly; return r; }); })().map(r => { const cx = X(r.perf.ratio), cy = Y(r.perf.rawAcc), col = r.prio ? '#FBBF24' : r.ex === 'tm' ? '#8B7CFF' : '#22D3EE', lab = r.key === 'R' ? 'Read.' : CATS[r.key].s; return `<circle cx="${cx}" cy="${cy}" r="${r.prio ? 6 : 4.5}" fill="${col}" stroke="#0A0B0E" stroke-width="1.5"/><text x="${cx + 8}" y="${r._ly}" fill="#ECEEF3" font-size="10" font-weight="600">${lab}</text>`; }).join('')}
+  </svg>`;
+}
+function renderStats() {
+  const tmPts = S.history.filter(h => h.tm != null).slice(-40).map(h => ({ t: h.t, v: h.tm }));
+  const toPts = S.history.filter(h => h.toeic != null).slice(-40).map(h => ({ t: h.t, v: h.toeic }));
+  const rows = matrixRows();
+  const tgt = r => r.ex === 'tm' ? '60 s' : r.key === 'R' ? '20 / 60 s' : 'audio';
+  $('#v-stats').innerHTML = `
+    <h2>Score TAGE MAGE projeté</h2><div class="card">${lineChart(tmPts, '#8B7CFF', 600, 'tm')}</div>
+    <h2>Score TOEIC projeté</h2><div class="card">${lineChart(toPts, '#22D3EE', 990, 'toeic')}</div>
+    <h2>Matrice précision × vitesse</h2>
+    <div class="card">${rows.some(r => r.perf && r.perf.ratio != null) ? matrixSVG(rows) : '<div class="empty" style="padding:14px">Fais quelques sessions pour remplir la matrice.</div>'}
+      <div style="margin-top:6px">${rows.map(r => `<div class="mx-row ${r.prio ? 'prio' : ''}">
+        <div class="n">${esc(r.name)}${r.prio ? '<span class="prio-tag">PRIORITÉ</span>' : ''}<small>${r.perf ? r.perf.n + ' rép. · cible ' + tgt(r) + (r.prio ? ' · ' + (r.ex === 'tm' ? '≈ ' + Math.round((1 - r.perf.p) * 100) + ' pts /600 à prendre' : '≈ ' + Math.round((1 - r.perf.p) * 490) + ' pts /990 à prendre') : '') : 'à mesurer'}</small></div>
+        <div class="a" style="color:${!r.perf ? 'var(--tx3)' : r.perf.rawAcc >= .7 ? 'var(--ok)' : r.perf.rawAcc >= .45 ? 'var(--warn)' : 'var(--ko)'}">${r.perf ? pctS(r.perf.rawAcc) : '—'}</div>
+        <div class="s" style="color:${!r.perf || r.perf.ratio == null ? 'var(--tx3)' : r.perf.ratio <= 1 ? 'var(--ok)' : r.perf.ratio <= 1.5 ? 'var(--warn)' : 'var(--ko)'}">${r.perf && r.perf.avgT ? secs(r.perf.avgT) : '—'}</div>
+      </div>`).join('')}</div>
+      <p class="dim" style="font-size:11.5px;margin:8px 0 0">Priorité = sous-tests (≥ 5 réponses) où tu perds le plus de points : précision × respect du rythme.</p>
+    </div>
+    <h2>Jalons · ${Object.keys(S.milestones).length}/10</h2>
+    <div class="ms-grid">${MILES.map(m => `<div class="ms ${S.milestones[m.id] ? 'on' : ''}"><span class="ic">${m.ic}</span><div><b>${esc(m.n)}</b><small>${S.milestones[m.id] ? 'Débloqué le ' + new Date(S.milestones[m.id]).toLocaleDateString('fr-FR') : esc(m.d)}</small></div></div>`).join('')}</div>
+    <h2>Dernières sessions</h2>
+    <div class="card hist">${S.sessions.length ? S.sessions.slice(-12).reverse().map(s => `<div class="row"><span class="tag ${s.cat && !isTM(s.cat) ? 'to' : 'tm'}">${esc(s.mode === 'anti' ? 'ANTI' : s.mode === 'carnet' ? 'PIÈGES' : CATS[s.cat] ? CATS[s.cat].s : '?')}</span><span class="dim" style="font-size:12px">${fmtDate(s.t)}</span><span class="sp"></span><b class="num">${s.ok}/${s.n}</b><span class="dim num" style="font-size:12px;min-width:46px;text-align:right">${secs(s.avgT)}</span></div>`).join('') : '<div class="empty" style="padding:12px">Aucune session.</div>'}</div>`;
+}
+
+/* --------------------------- Import & sauvegarde ------------------------- */
+const SCHEMAS = {
+  'TAGE MAGE (Calcul, CM, Logique, Raisonnement, Expression) — 5 choix': `{
+  "id": "tm2024_calc_07",
+  "cat": "tm_calc",          // tm_calc | tm_cm | tm_log | tm_rais | tm_expr | tm_comp
+  "text": "Un prix augmente de 20 % puis baisse de 25 %…",
+  "choices": ["−5 %", "−10 %", "+5 %", "−15 %", "−11,1 %"],
+  "answer": "B",             // lettre A–E ou index 0–4
+  "explain": "1,2 × 0,75 = 0,9 ⇒ −10 %",
+  "trap": "Additionner les taux",
+  "traps": { "A": "Additionner les taux", "E": "Base finale" }   // optionnel
+}`,
+  'TM Compréhension / TOEIC Part 7 — texte + questions': `{
+  "id": "tm2024_comp_01",
+  "cat": "tm_comp",          // ou "t_p7" (4 choix A–D)
+  "passage": "Texte complet…",
+  "title": "Titre (optionnel)",
+  "questions": [
+    { "text": "Selon l’auteur…", "choices": ["…","…","…","…","…"], "answer": "C", "explain": "…", "trap": "…" }
+  ]
+}`,
+  'TOEIC Part 5 — 4 choix': `{
+  "id": "p5_101", "cat": "t_p5",
+  "text": "The report must be submitted ------- Friday.",
+  "choices": ["by", "until", "since", "on"],
+  "answer": 0, "explain": "by = échéance", "trap": "by / until"
+}`,
+  'TOEIC Part 2 — aveugle, 3 choix': `{
+  "id": "p2_101", "cat": "t_p2",
+  "script": { "question": "Where is the meeting?", "choices": ["At 3 pm.", "In room B.", "Yes, it is."] },
+  "answer": "B",
+  "audioFile": "audio/p2_101.mp3",   // optionnel (défaut : audio/<id>.mp3)
+  "explain": "Where ⇒ lieu", "trap": "Mauvais mot interrogatif"
+}`,
+  'TOEIC Part 3-4 — audio + 3 questions': `{
+  "id": "p34_101", "cat": "t_p34", "part": 3,
+  "audioFile": "audio/p34_101.mp3",   // optionnel (défaut : audio/<id>.mp3)
+  "script": [ { "s": "W", "t": "Hi, did you…" }, { "s": "M", "t": "Yes, …" } ],
+  // s : M (homme) | W (femme) | N (narrateur Part 4)
+  "questions": [
+    { "text": "What are the speakers discussing?", "choices": ["…","…","…","…"], "answer": "A", "explain": "…" },
+    { "text": "…", "choices": ["…","…","…","…"], "answer": 2 },
+    { "text": "…", "choices": ["…","…","…","…"], "answer": "D" }
+  ]
+}`
+};
+function parseAns(a) {
+  if (typeof a === 'number' && Number.isInteger(a)) return a;
+  if (typeof a === 'string') { const s = a.trim().toUpperCase(); if (/^[A-E]$/.test(s)) return s.charCodeAt(0) - 65; if (/^\d+$/.test(s)) return +s; }
+  return -1;
+}
+function vQ(o, cat, id, extra) {
+  const n = nChoices(cat);
+  if (typeof o.text !== 'string' || !o.text.trim()) throw new Error('champ "text" manquant');
+  if (!Array.isArray(o.choices) || o.choices.length !== n) throw new Error(`"choices" doit contenir ${n} éléments`);
+  if (o.choices.some(c => typeof c !== 'string' && typeof c !== 'number')) throw new Error('"choices" doit contenir des textes');
+  const ans = parseAns(o.answer);
+  if (ans < 0 || ans >= n) throw new Error('"answer" invalide (lettre ou index)');
+  return Object.assign({ id, cat, text: o.text.trim(), choices: o.choices.map(String), answer: ans, explain: o.explain ? String(o.explain) : '', trap: o.trap ? String(o.trap) : '', traps: normTraps(o.traps, n) }, extra || {});
+}
+function normalizeImport(it) {
+  if (!it || typeof it !== 'object') throw new Error('élément non objet');
+  if (typeof it.id !== 'string' || !it.id.trim()) throw new Error('champ "id" (texte) manquant');
+  const id = it.id.trim();
+  if (!CATS[it.cat]) throw new Error(`"cat" inconnu (${Object.keys(CATS).join(', ')})`);
+  const cat = it.cat;
+  if (cat === 't_p34') {
+    let script = [];
+    if (typeof it.script === 'string') script = [{ s: 'N', t: it.script }];
+    else if (Array.isArray(it.script)) script = it.script.map(l => { const c = String(l.s || l.speaker || 'N').toUpperCase().replace(/\s/g, ''); return { s: /^(M|W)2?$|^N$/.test(c) ? c : ('MWN'.includes(c.charAt(0)) ? c.charAt(0) : 'N'), t: String(l.t || l.text || '') }; }).filter(l => l.t);
+    if (!script.length && !it.audioFile) throw new Error('il faut "script" ou "audioFile"');
+    if (!Array.isArray(it.questions) || !it.questions.length) throw new Error('"questions" manquant');
+    const qs = it.questions.map((q, i) => { try { const o = vQ(q, cat, id + '_' + (i + 1)); delete o.id; delete o.cat; return o; } catch (e) { throw new Error('question ' + (i + 1) + ' : ' + e.message); } });
+    return [{ kind: 'set', id, cat, part: it.part === 4 ? 4 : 3, script, audioFile: it.audioFile ? String(it.audioFile) : null, questions: qs }];
+  }
+  if (Array.isArray(it.questions) && (cat === 'tm_comp' || cat === 't_p7')) {
+    if (typeof it.passage !== 'string' || !it.passage.trim()) throw new Error('"passage" manquant');
+    return it.questions.map((q, i) => { try { return vQ(q, cat, q.id ? String(q.id) : id + '_' + (i + 1), { pid: id, passage: it.passage, ptitle: it.title ? String(it.title) : 'Texte' }); } catch (e) { throw new Error('question ' + (i + 1) + ' : ' + e.message); } });
+  }
+  if (cat === 't_p2') {
+    const sc = it.script;
+    const okScript = sc && typeof sc.question === 'string' && Array.isArray(sc.choices) && sc.choices.length === 3;
+    if (!okScript && !it.audioFile) throw new Error('"script" {question, choices[3]} ou "audioFile" requis');
+    const ans = parseAns(it.answer);
+    if (ans < 0 || ans > 2) throw new Error('"answer" invalide (A–C)');
+    return [{ id, cat, script: okScript ? { question: sc.question, choices: sc.choices.map(String) } : null, audioFile: it.audioFile ? String(it.audioFile) : null, answer: ans, explain: it.explain ? String(it.explain) : '', trap: it.trap ? String(it.trap) : '', traps: normTraps(it.traps, 3) }];
+  }
+  const extra = {};
+  if (typeof it.passage === 'string' && it.passage.trim()) Object.assign(extra, { pid: it.pid ? String(it.pid) : id, passage: it.passage, ptitle: it.title ? String(it.title) : 'Texte' });
+  return [vQ(it, cat, id, extra)];
+}
+function doImport(txt) {
+  let data;
+  try { data = JSON.parse(txt); } catch (e) { return { fatal: 'JSON invalide : ' + e.message }; }
+  const arr = Array.isArray(data) ? data : data && Array.isArray(data.questions) ? data.questions : null;
+  if (!arr) return { fatal: 'Le JSON doit être un tableau [ … ] ou un objet { "questions": [ … ] }.' };
+  if (!CACHE) buildCache();
+  const ids = new Set(CACHE.qs.map(q => q.id).concat(CACHE.sets.map(s => s.id)));
+  const added = {}, errors = []; let dup = 0, total = 0;
+  arr.forEach((it, i) => {
+    let entries;
+    try { entries = normalizeImport(it); } catch (e) { errors.push(`#${i + 1}${it && it.id ? ' (' + it.id + ')' : ''} : ${e.message}`); return; }
+    entries.forEach(e => {
+      if (ids.has(e.id)) { dup++; return; }
+      ids.add(e.id); S.imported.push(e);
+      const n = e.kind === 'set' ? e.questions.length : 1;
+      added[e.cat] = (added[e.cat] || 0) + n; total += n;
+    });
+  });
+  if (total) { CACHE = null; unlock('import'); save(); }
+  return { added, errors, dup, total };
+}
+function download(name, text) {
+  const blob = new Blob([text], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1500);
+}
+function renderMore() {
+  if (!CACHE) buildCache();
+  const impCount = {}; S.imported.forEach(e => { impCount[e.cat] = (impCount[e.cat] || 0) + (e.kind === 'set' ? e.questions.length : 1); });
+  const standalone = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  $('#v-more').innerHTML = `
+    <h2>Importer des annales (JSON)</h2>
+    <div class="card">
+      <textarea id="impTxt" spellcheck="false" placeholder='[ { "id": "...", "cat": "tm_calc", "text": "...", "choices": [...], "answer": "B" } ]'></textarea>
+      <div class="row" style="margin-top:10px;gap:8px">
+        <button class="btn pri" id="impBtn" style="flex:1">Valider & fusionner</button>
+        <label class="btn sm" style="min-height:48px">Fichier<input type="file" id="impFile" accept=".json,application/json" hidden></label>
+      </div>
+      <div class="res" id="impRes"></div>
+      <div class="dim" style="font-size:12px;margin-top:8px">Déjà importées : ${S.imported.length ? Object.keys(impCount).map(c => `${CATS[c].s} ${impCount[c]}`).join(' · ') : 'aucune'}${S.imported.length ? ` · <button class="dim" id="impClear" style="text-decoration:underline;font-size:12px">tout supprimer</button>` : ''}</div>
+      <div style="margin-top:12px">${Object.keys(SCHEMAS).map(k => `<details class="sch"><summary>${esc(k)}</summary><pre>${esc(SCHEMAS[k])}</pre></details>`).join('')}
+      <p class="dim" style="font-size:11.5px;margin:10px 0 0">Les commentaires // ci-dessus sont explicatifs : ne les mets pas dans ton JSON. Doublons ignorés par <code>id</code>. Un tableau peut mélanger tous les types.</p></div>
+    </div>
+    <h2>Sauvegarde complète</h2>
+    <div class="card">
+      <p class="muted" style="font-size:13px;margin:0 0 10px">Historique, stats, carnet, questions importées, streak, XP, jalons. Tout est stocké localement sur cet appareil.</p>
+      <div class="grid2"><button class="btn" id="expBtn">Exporter JSON</button><button class="btn" id="cpyBtn">Copier</button></div>
+      <textarea id="savTxt" spellcheck="false" placeholder="Colle ici une sauvegarde exportée…" style="min-height:90px;margin-top:10px"></textarea>
+      <div class="grid2" style="margin-top:10px"><label class="btn">Fichier…<input type="file" id="savFile" accept=".json,application/json" hidden></label><button class="btn" id="savBtn">Restaurer</button></div>
+    </div>
+    <h2>Installation</h2>
+    <div class="card"><p class="muted" style="font-size:13px;margin:0">${standalone ? '✓ L’app tourne en mode écran d’accueil.' : 'iPhone : ouvre la page dans Safari → bouton Partager → « Sur l’écran d’accueil ». Android : menu ⋮ → « Installer l’application ».'} Héberge <code>index.html</code> (et un dossier <code>audio/</code> facultatif) sur un serveur HTTPS (GitHub Pages, Netlify…).</p></div>
+    <h2>Zone sensible</h2>
+    <div class="card"><button class="btn danger full" id="resetBtn">Réinitialiser toutes les données</button></div>
+    <p class="dim" style="text-align:center;font-size:11px;margin:16px 0 0">Antiscroll · banque : ${CACHE.qs.length} questions + ${allSets().length} audios · générateurs ∞</p>`;
+  const res = $('#impRes');
+  const runImport = txt => {
+    const r = doImport(txt);
+    if (r.fatal) { res.innerHTML = `<div class="e">${esc(r.fatal)}</div>`; SFX.err(); return; }
+    res.innerHTML = `<b style="color:${r.total ? 'var(--ok)' : 'var(--tx)'}">${r.total} question${r.total > 1 ? 's' : ''} ajoutée${r.total > 1 ? 's' : ''}</b>${r.total ? ' : ' + Object.keys(r.added).map(c => `${esc(CATS[c].n)} ${r.added[c]}`).join(' · ') : ''}` +
+      (r.dup ? `<div class="dim">${r.dup} doublon${r.dup > 1 ? 's' : ''} ignoré${r.dup > 1 ? 's' : ''} (id déjà présent)</div>` : '') +
+      (r.errors.length ? `<div class="e">${r.errors.length} rejet${r.errors.length > 1 ? 's' : ''} :<br>${r.errors.slice(0, 12).map(esc).join('<br>')}${r.errors.length > 12 ? '<br>…' : ''}</div>` : '');
+    if (r.total) { SFX.ok(3); $('#impTxt').value = ''; setTimeout(() => { renderMore(); $('#impRes').innerHTML = res.innerHTML; }, 0); }
+  };
+  $('#impBtn').addEventListener('click', () => runImport($('#impTxt').value));
+  $('#impFile').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { $('#impTxt').value = t; runImport(t); }); });
+  const clr = $('#impClear'); if (clr) clr.addEventListener('click', () => { if (confirm('Supprimer toutes les questions importées ?')) { S.imported = []; CACHE = null; save(); renderMore(); } });
+  const dump = () => JSON.stringify(Object.assign({ app: 'antiscroll', exported: new Date().toISOString() }, S));
+  $('#expBtn').addEventListener('click', () => { download('antiscroll-sauvegarde-' + dayKey() + '.json', dump()); toast('💾', 'Sauvegarde exportée'); });
+  $('#cpyBtn').addEventListener('click', () => {
+    const t = dump();
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => toast('📋', 'Sauvegarde copiée'), () => { $('#savTxt').value = t; toast('📋', 'Copie impossible : texte affiché ci-dessous'); });
+    else { $('#savTxt').value = t; $('#savTxt').select(); }
+  });
+  const restore = txt => {
+    let o; try { o = JSON.parse(txt); } catch (e) { toast('⚠️', 'JSON invalide'); return; }
+    if (!o || o.v !== 1 || !o.settings) { toast('⚠️', 'Ce fichier n’est pas une sauvegarde Antiscroll'); return; }
+    if (!confirm('Remplacer toutes les données actuelles par cette sauvegarde ?')) return;
+    delete o.app; delete o.exported;
+    S = hydrate(o); CACHE = null; save(); toast('✅', 'Sauvegarde restaurée'); show('home');
+  };
+  $('#savBtn').addEventListener('click', () => restore($('#savTxt').value));
+  $('#savFile').addEventListener('change', e => { const f = e.target.files[0]; if (f) f.text().then(restore); });
+  $('#resetBtn').addEventListener('click', () => { if (confirm('Tout effacer (stats, carnet, imports, XP) ? Pense à exporter avant.') && confirm('Vraiment tout effacer ?')) { S = DEF(); CACHE = null; save(); show('home'); } });
+}
+
+/* ================================ SESSION ================================= */
+let SES = null;
+const sBody = $('#sBody'), sFoot = $('#sFoot');
+
+function buildItems(cfg) {
+  const items = [];
+  const Q = q => q && items.push({ type: 'q', q });
+  if (cfg.mode === 'anti') {
+    Q(genQ(pick(['tm_calc', 'tm_log'])));
+    Q(Math.random() < 0.65 ? genQ('tm_cm') : (bankPick('tm_rais', 1)[0] || genQ('tm_cm')));
+    const t = Math.random() < 0.55 ? bankPick('t_p5', 1)[0] || bankPick('t_p2', 1)[0] : bankPick('t_p2', 1)[0] || bankPick('t_p5', 1)[0];
+    Q(t);
+    return items;
+  }
+  if (cfg.mode === 'sprint') {
+    const c = cfg.cat;
+    if (CATS[c].gen) { for (let i = 0; i < 15; i++) Q(genQ(c)); return items; }
+    if (c === 't_p34') { setPick(cfg.n || 4).forEach(s => items.push({ type: 'group', set: s, qs: s.qs })); return items; }
+    bankPick(c, cfg.n || 15).forEach(Q);
+    return items;
+  }
+  if (cfg.mode === 'carnet') {
+    let es = Object.values(S.errors).filter(e => !cfg.cat || e.cat === cfg.cat);
+    es = shuffle(es).sort((a, b) => a.last - b.last).slice(0, 10);
+    const groups = {};
+    es.forEach(e => {
+      if (e.set) { const g = groups[e.set.id] || (groups[e.set.id] = { type: 'group', set: Object.assign({}, e.set), qs: [] }); g.qs.push(e.q); if (g.qs.length === 1) items.push(g); }
+      else items.push({ type: 'q', q: e.q });
+    });
+    return items;
+  }
+  return items;
+}
+const modeLabel = cfg => cfg.mode === 'anti' ? 'Anti-Scroll' : cfg.mode === 'carnet' ? 'Carnet de pièges' : CATS[cfg.cat].n + (cfg.n ? ' · ' + cfg.n : '');
+
+function startSession(cfg) {
+  SFX.unlock(); AUD.unlock();
+  const items = buildItems(cfg);
+  if (!items.length) { toast('🫙', cfg.mode === 'carnet' ? 'Carnet vide : bravo !' : 'Aucune question disponible', cfg.mode === 'carnet' ? '' : 'Importe des annales dans l’onglet Données.'); return; }
+  const nQ = items.reduce((a, it) => a + (it.type === 'group' ? it.qs.length : 1), 0);
+  const tmSprint = cfg.mode === 'sprint' && isTM(cfg.cat);
+  SES = { cfg, items, idx: 0, qn: 0, nQ, results: [], combo: 0, maxCombo: 0, xp: 0, start: Date.now(), limit: tmSprint ? nQ * TM_BUDGET : null,
+    sprint: cfg.mode === 'sprint', projBefore: projections(), levelBefore: level(S.xp).lv, minRate: null, audioUsed: false, timer: null, done: false };
+  $('#session').hidden = false; document.body.style.overflow = 'hidden';
+  $('#sLabel').textContent = modeLabel(cfg);
+  if (!tmSprint && cfg.mode === 'sprint' && cfg.n && nQ < cfg.n) toast('ℹ️', `${nQ} questions disponibles sur ${cfg.n}`, 'Importe tes annales pour compléter la banque.');
+  if (tmSprint && nQ < 15) toast('ℹ️', `${nQ} questions disponibles`, `Chrono ajusté : ${mmss(SES.limit)}. Importe tes annales pour un sprint complet.`);
+  SES.timer = setInterval(tick, 200);
+  renderItem();
+}
+function curItem() { return SES.items[SES.idx]; }
+function paceTarget(it) {
+  if (it.type === 'group') return null;
+  const c = it.q.cat;
+  if (isTM(c)) return TM_TARGET;
+  if (CATS[c].target) return CATS[c].target * 1000;
+  return null;
+}
+function tick() {
+  if (!SES || SES.done) return;
+  const now = Date.now();
+  const tEl = $('#sTimer');
+  if (SES.limit) {
+    const rem = SES.limit - (now - SES.start);
+    tEl.textContent = mmss(rem); tEl.classList.toggle('low', rem < 120000);
+    if (rem <= 0) { finish('time'); return; }
+  } else { tEl.textContent = mmss(now - SES.start); tEl.classList.remove('low'); }
+  const it = curItem(), p = $('#sPace');
+  const tgt = it && !SES.answered ? paceTarget(it) : null;
+  if (tgt) {
+    const el = now - SES.qStart;
+    p.style.width = Math.min(100, 100 * el / (tgt * 1.5)) + '%';
+    p.className = el >= tgt * 1.5 ? 'late' : el >= tgt ? 'warn' : '';
+  } else if (!SES.answered) p.style.width = '0';
+  if (SES.cd) {
+    const left = Math.ceil((SES.cd - now) / 1000);
+    const n = $('#cdN');
+    if (n && n.textContent !== String(Math.max(0, left))) { n.textContent = Math.max(0, left); if (left > 0 && left <= 3) SFX.tick(); }
+    if (now >= SES.cd) { SES.cd = null; const box = $('#cdBox'); if (box) box.remove(); playAudio(true); }
+  }
+}
+
+/* ---------- Rendu d'un écran ---------- */
+function choiceBtns(q, gi, blind) {
+  const n = q.cat === 't_p2' ? 3 : q.choices.length;
+  const labels = q.cat === 't_p2' ? (q.script ? q.script.choices : ['', '', '']) : q.choices;
+  let h = `<div class="chs ${blind ? 'blind' : ''}" data-g="${gi}">`;
+  for (let i = 0; i < n; i++) h += `<button class="ch" data-i="${i}"><span class="L">${LET[i]}</span><span class="tx">${esc(labels[i])}</span></button>`;
+  return h + '</div>';
+}
+function listenerBox() {
+  const r = S.settings.rate;
+  return `<div class="lis"><button class="lis-play" id="lisPlay"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>Écouter</button>
+    <div class="lis-meta" id="lisMeta">${SES.sprint ? 'Écoute unique' : 'Réécoute autorisée'}</div>
+    <div class="seg" id="lisRate"><button data-rate="1" class="${r === 1 ? 'on' : ''}">1.0×</button><button data-rate="1.15" class="${r === 1.15 ? 'on' : ''}">1.15×</button></div></div>`;
+}
+function linesFor(it) {
+  if (it.type === 'group') return (it.set.script || []).map(l => ({ role: ['M', 'W', 'M2', 'W2'].includes(l.s) ? l.s : 'N', text: l.t }));
+  const q = it.q;
+  if (!q.script) return [];
+  // Part 2 : 700 ms entre la question et (A), 500 ms entre les choix.
+  return [{ role: 'Q', text: q.script.question, pause: 700 }].concat(q.script.choices.map((c, i) => ({ role: 'A', text: LET[i] + '. ' + c, pause: 500 })));
+}
+// Séries doubles de Logique : la verticale et l'horizontale se croisent sur « ? ».
+function crossGrid(x) {
+  const R = x.v.length, C = x.h.length;
+  let h = `<div class="cross" style="grid-template-columns:repeat(${C},auto)">`;
+  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+    const val = r === x.vi ? x.h[c] : c === x.hi ? x.v[r] : '';
+    h += `<span class="${val === '?' ? 'q' : val ? (r === x.vi ? 'hz' : 'vt') : ''}">${esc(val)}</span>`;
+  }
+  return h + '</div>';
+}
+function renderItem() {
+  const it = curItem();
+  SES.qStart = Date.now(); SES.answered = false; SES.sel = it.type === 'group' ? new Array(it.qs.length).fill(-1) : -1;
+  SES.played = false; SES.playing = false; SES.cd = null;
+  AUD.stop();
+  const cnt = it.type === 'group' ? it.qs.length : 1;
+  $('#sProgTxt').textContent = (SES.qn + 1) + (cnt > 1 ? '–' + (SES.qn + cnt) : '') + ' / ' + SES.nQ;
+  $('#sProgBar').style.width = (100 * SES.qn / SES.nQ) + '%';
+  $('#sPace').style.width = '0'; $('#sPace').className = '';
+  let h = '';
+  if (it.type === 'group') {
+    const set = it.set;
+    h += `<div class="qmeta"><span class="tag to">${set.part === 4 ? 'Part 4' : 'Part 3'}</span><span class="dim" style="font-size:12px">${it.qs.length} question${it.qs.length > 1 ? 's' : ''} · mode chasseur</span><span class="combo" id="combo"></span></div>`;
+    h += `<div class="cd" id="cdBox"><span class="n" id="cdN">8</span><span class="t"><b style="color:var(--tx)">Lis les questions.</b><br>L’audio démarre automatiquement.</span></div>`;
+    h += listenerBox();
+    it.qs.forEach((q, gi) => { h += `<div class="gq"><div class="qtext">${gi + 1}. ${esc(q.text)}</div>${choiceBtns(q, gi, false)}</div>`; });
+    h += `<div id="fbArea"></div>`;
+  } else {
+    const q = it.q, c = q.cat, blind = c === 't_p2';
+    h += `<div class="qmeta"><span class="tag ${isTM(c) ? 'tm' : 'to'}">${esc(CATS[c].s)}</span>${q.src === 'import' ? '<span class="tag">annale</span>' : ''}${SES.cfg.mode === 'carnet' && S.errors[q.id] ? `<span class="tag ko">maîtrise ${S.errors[q.id].streak}/2</span>` : ''}<span class="combo" id="combo"></span></div>`;
+    if (q.passage) {
+      const prev = SES.idx > 0 && SES.items[SES.idx - 1].q && SES.items[SES.idx - 1].q.pid === q.pid;
+      h += `<details class="passage" ${prev ? '' : 'open'}><summary>${esc(q.ptitle || 'Texte')}</summary><div class="ptxt">${esc(q.passage)}</div></details>`;
+    }
+    if (blind) {
+      h += listenerBox();
+      h += `<div class="blind-h"><b>Question ${SES.qn + 1}</b>Ni la question ni les réponses ne sont affichées : concentre-toi sur les 2-3 premiers mots.</div>`;
+    } else {
+      if (q.cross) h += `<div class="qtext">${esc(q.text.split('\n')[0])}</div>` + crossGrid(q.cross);
+      else h += `<div class="qtext">${esc(q.text)}</div>`;
+    }
+    h += choiceBtns(q, 0, blind);
+    if (isTM(c)) h += `<div class="tools"><button class="tool" id="padBtn">✎ Brouillon</button><span class="dim" style="font-size:11.5px;margin-left:auto">+4 bonne · 0 erreur/vide</span></div><div id="padBox"></div>`;
+    else if (c === 't_p5' || c === 't_p7') h += `<div class="tools"><button class="tool" id="padBtn">✎ Brouillon</button></div><div id="padBox"></div>`;
+    h += `<div id="fbArea"></div>`;
+  }
+  sBody.innerHTML = h; sBody.scrollTop = 0;
+  updCombo(false);
+  // Pied
+  sFoot.innerHTML = `<button class="btn pri" id="valBtn" disabled>Valider</button>`;
+  $('#valBtn').addEventListener('click', validate);
+  // Choix
+  $$('.chs', sBody).forEach(box => box.addEventListener('click', e => {
+    const b = e.target.closest('.ch'); if (!b || SES.answered) return;
+    const gi = +box.dataset.g, i = +b.dataset.i;
+    if (it.type === 'group') { SES.sel[gi] = i; }
+    else { if (SES.sel === i && !SES.sprint) { validate(); return; } SES.sel = i; }
+    $$('.ch', box).forEach(x => x.classList.toggle('sel', +x.dataset.i === i));
+    const ready = it.type === 'group' ? SES.sel.every(x => x >= 0) : SES.sel >= 0;
+    $('#valBtn').disabled = !ready;
+  }));
+  // Brouillon
+  const pb = $('#padBtn'); if (pb) pb.addEventListener('click', () => togglePad(pb));
+  // Audio
+  if (it.type === 'group') {
+    SES.cd = Date.now() + 8000;
+    $('#lisPlay').addEventListener('click', () => { if (SES.cd) { toast('⏱️', 'Lis d’abord les questions', 'L’audio démarre à la fin du compte à rebours.'); return; } playAudio(false); });
+  } else if (it.q.cat === 't_p2') {
+    $('#lisPlay').addEventListener('click', () => playAudio(false));
+    setTimeout(() => { if (SES && curItem() === it && !SES.played && !SES.playing) playAudio(true); }, 450);
+  }
+  const rs = $('#lisRate');
+  if (rs) rs.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.settings.rate = +b.dataset.rate; save(); AUD.setRate(S.settings.rate); $$('button', rs).forEach(x => x.classList.toggle('on', x === b)); if (SES.playing) SES.minRate = Math.min(SES.minRate == null ? 9 : SES.minRate, S.settings.rate); });
+}
+function setLis(state, msg) {
+  const b = $('#lisPlay'), m = $('#lisMeta'); if (!b) return;
+  b.classList.remove('pulse', 'playing');
+  if (state === 'playing') { b.classList.add('playing'); b.innerHTML = '<span class="wave"><i></i><i></i><i></i><i></i></span>Lecture…'; b.disabled = false; }
+  else if (state === 'done') { const lock = SES.sprint; b.disabled = lock; b.innerHTML = lock ? '✓ Écouté' : '↻ Réécouter'; }
+  else if (state === 'blocked') { b.classList.add('pulse'); b.disabled = false; b.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>Lancer l’audio'; }
+  else { b.disabled = false; b.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>Écouter'; }
+  if (msg != null && m) m.textContent = msg;
+}
+function playAudio(auto) {
+  const it = curItem();
+  if (!it || SES.playing) return;
+  if (SES.sprint && SES.played) return; // verrouillage anti-replay en Sprint
+  const id = it.type === 'group' ? it.set.id : it.q.id, audioFile = it.type === 'group' ? it.set.audioFile : it.q.audioFile;
+  const rate = S.settings.rate;
+  SES.playing = true; setLis('playing');
+  const mine = it;
+  AUD.play({ id, audioFile, lines: linesFor(it) }, rate, {
+    onmode: m => { if (SES && curItem() === mine) { const meta = $('#lisMeta'); if (meta) meta.textContent = (m === 'mp3' ? 'Fichier MP3' : 'Synthèse vocale') + (SES.sprint ? ' · écoute unique' : ''); } },
+    onstart: () => { if (!SES || curItem() !== mine) return; SES.audioUsed = true; SES.minRate = Math.min(SES.minRate == null ? 9 : SES.minRate, S.settings.rate); },
+    onend: () => { if (!SES || curItem() !== mine) return; SES.playing = false; SES.played = true; setLis('done'); },
+    onblocked: () => { if (!SES || curItem() !== mine) return; SES.playing = false; setLis('blocked', 'Touchez pour lancer (sécurité du navigateur)'); },
+    onerror: msg => { if (!SES || curItem() !== mine) return; SES.playing = false; SES.played = true; setLis('done', msg); }
+  });
+}
+function updCombo(pop) {
+  const c = $('#combo'); if (!c) return;
+  c.textContent = 'Combo ×' + SES.combo;
+  c.classList.toggle('on', SES.combo >= 2);
+  if (pop && SES.combo >= 2) { c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); }
+}
+
+/* ---------- Brouillon tactile ---------- */
+function togglePad(btn) {
+  const box = $('#padBox');
+  if (box.firstChild) { box.innerHTML = ''; btn.classList.remove('on'); return; }
+  btn.classList.add('on');
+  box.innerHTML = `<div class="pad"><canvas></canvas><div class="pad-bar"><button class="tool" id="padClr">Effacer</button></div></div>`;
+  const cv = $('canvas', box), ctx = cv.getContext('2d');
+  const dpr = Math.min(3, window.devicePixelRatio || 1);
+  const size = () => { const r = cv.getBoundingClientRect(); cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#E6E8EF'; ctx.lineWidth = 2.3 * dpr; };
+  size();
+  let drawing = false, pts = [];
+  const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * dpr, (e.clientY - r.top) * dpr]; };
+  const seg = () => {
+    if (pts.length < 3) { const [a, b] = [pts[0], pts[pts.length - 1]]; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0] + 0.01, b[1]); ctx.stroke(); return; }
+    const n = pts.length, p0 = pts[n - 3], p1 = pts[n - 2], p2 = pts[n - 1];
+    const m1 = [(p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2], m2 = [(p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2];
+    ctx.beginPath(); ctx.moveTo(m1[0], m1[1]); ctx.quadraticCurveTo(p1[0], p1[1], m2[0], m2[1]); ctx.stroke();
+  };
+  cv.addEventListener('pointerdown', e => { e.preventDefault(); drawing = true; try { cv.setPointerCapture(e.pointerId); } catch (x) {} pts = [pos(e)]; seg(); });
+  cv.addEventListener('pointermove', e => {
+    if (!drawing) return; e.preventDefault();
+    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    (evs.length ? evs : [e]).forEach(ev => { pts.push(pos(ev)); seg(); });
+    if (pts.length > 64) pts = pts.slice(-3);
+  });
+  const up = () => { drawing = false; pts = []; };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('pointerleave', up);
+  $('#padClr').addEventListener('click', () => ctx.clearRect(0, 0, cv.width, cv.height));
+  setTimeout(() => box.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 30);
+}
+
+/* ---------- Validation ---------- */
+function validate() {
+  if (!SES || SES.answered) return;
+  const it = curItem();
+  const ready = it.type === 'group' ? SES.sel.every(x => x >= 0) : SES.sel >= 0;
+  if (!ready) return;
+  SES.answered = true;
+  const dt = Date.now() - SES.qStart;
+  const qs = it.type === 'group' ? it.qs : [it.q];
+  const sels = it.type === 'group' ? SES.sel : [SES.sel];
+  let allOk = true, gained = 0;
+  const outs = [];
+  qs.forEach((q, k) => {
+    const ch = sels[k], ok = ch === q.answer;
+    if (!ok) allOk = false;
+    const listen = CATS[q.cat].listen;
+    SES.results.push({ q, ch, ok, t: listen ? null : dt / qs.length, set: it.type === 'group' ? it.set : null });
+    if (ok) { SES.combo++; SES.maxCombo = Math.max(SES.maxCombo, SES.combo); gained += 10 + Math.min(SES.combo - 1, 5) * 2; outs.push(errHit(q)); }
+    else { SES.combo = 0; gained += 2; errAdd(q, ch, it.type === 'group' ? it.set : null); outs.push(null); }
+    if (q.src === 'bank' || q.src === 'import') S.seen[q.setId || q.id] = Date.now();
+  });
+  SES.xp += gained; SES.qn += qs.length;
+  if (allOk) SFX.ok(SES.combo); else SFX.err();
+  flash(allOk ? 'ok' : 'ko');
+  updCombo(allOk);
+  $('#sPace').style.width = '0';
+  const last = SES.idx >= SES.items.length - 1;
+  if (SES.sprint) {
+    $$('.ch', sBody).forEach(b => { b.disabled = true; });
+    setTimeout(() => next(), 260);
+    return;
+  }
+  // Mode entraînement : correction immédiate
+  qs.forEach((q, k) => {
+    const box = $(`.chs[data-g="${k}"]`, sBody);
+    $$('.ch', box).forEach(b => { const i = +b.dataset.i; b.classList.remove('sel'); b.disabled = true; if (i === q.answer) b.classList.add('ok'); else if (i === sels[k]) b.classList.add('ko'); else b.classList.add('fade'); });
+  });
+  if (it.type === 'q' && it.q.cat === 't_p2' && it.q.script) { const bx = $('.chs', sBody); bx.classList.remove('blind'); }
+  let fb = '';
+  qs.forEach((q, k) => {
+    const ok = sels[k] === q.answer, o = outs[k];
+    fb += `<div class="fb ${ok ? 'ok' : 'ko'}"><div class="h">${qs.length > 1 ? (k + 1) + '. ' : ''}${ok ? 'Correct' : 'Raté — réponse ' + LET[q.answer]}${o === 'out' ? ' · 🎉 piège éliminé' : o === 'up' ? ' · maîtrise 1/2' : ''}</div>${!ok ? `<div class="trap">⚠ Piège : ${esc(trapFor(q, sels[k]))}</div>` : ''}${q.explain ? `<div class="ex">${esc(q.explain)}</div>` : ''}</div>`;
+  });
+  if (it.type === 'group' && it.set.script && it.set.script.length) fb += `<details class="fb"><summary style="font-weight:700">Transcription</summary><div class="transcript">${it.set.script.map(l => `<b>${({ M: 'Man : ', W: 'Woman : ', M2: 'Man 2 : ', W2: 'Woman 2 : ' })[l.s] || ''}</b>${esc(l.t)}`).join('\n')}</div></details>`;
+  if (it.type === 'q' && it.q.cat === 't_p2' && it.q.script) fb = `<div class="fb"><div class="transcript"><b>Q :</b> ${esc(it.q.script.question)}</div></div>` + fb;
+  $('#fbArea').innerHTML = fb;
+  sFoot.innerHTML = `<button class="btn pri" id="nxtBtn">${last ? 'Voir le bilan' : 'Suivante →'}</button>`;
+  $('#nxtBtn').addEventListener('click', next);
+  setTimeout(() => { const f = $('#fbArea'); if (f && f.firstChild) f.firstChild.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 60);
+}
+function flash(k) { const f = $('#flash'); f.className = k; requestAnimationFrame(() => requestAnimationFrame(() => { f.className = ''; })); }
+function next() {
+  if (!SES || SES.done) return;
+  AUD.stop();
+  SES.idx++;
+  if (SES.idx >= SES.items.length) finish('done'); else renderItem();
+}
+$('#sQuit').addEventListener('click', () => {
+  if (!SES) return;
+  if (SES.done) { closeSession(); return; }
+  if (!SES.results.length) { closeSession(); return; }
+  if (confirm('Arrêter la session ? Les réponses données seront comptées.')) finish('quit');
+});
+function closeSession() {
+  if (SES) clearInterval(SES.timer);
+  AUD.stop(); SES = null;
+  $('#session').hidden = true; document.body.style.overflow = '';
+  show(TAB);
+}
+
+/* ---------- Fin de session ---------- */
+function finish(reason) {
+  if (!SES || SES.done) return;
+  SES.done = true; clearInterval(SES.timer); AUD.stop();
+  if (reason === 'time') { // questions non traitées = vides (0 point)
+    if (!SES.answered) { /* question en cours abandonnée */ }
+    for (let i = SES.idx; i < SES.items.length; i++) {
+      const it = SES.items[i];
+      if (i === SES.idx && SES.answered) continue;
+      (it.type === 'group' ? it.qs : [it.q]).forEach(q => SES.results.push({ q, ch: -1, ok: false, t: null, blank: true }));
+    }
+  }
+  const r = SES.results, cfg = SES.cfg;
+  if (!r.length) { closeSession(); return; }
+  const now = Date.now();
+  r.forEach(x => {
+    const c = x.q.cat, arr = S.recent[c] || (S.recent[c] = []);
+    arr.push({ ok: x.ok ? 1 : 0, t: x.t == null ? null : Math.round(x.t), d: now });
+    if (arr.length > 60) arr.splice(0, arr.length - 60);
+    const T = S.totals[c] || (S.totals[c] = { n: 0, ok: 0 }); T.n++; if (x.ok) T.ok++;
+  });
+  const okN = r.filter(x => x.ok).length, acc = okN / r.length;
+  const timed = r.filter(x => x.t != null), avgT = timed.length ? timed.reduce((a, x) => a + x.t, 0) / timed.length : null;
+  const complete = reason !== 'quit';
+  let xp = SES.xp + (complete ? 20 : 0);
+  if (cfg.mode === 'anti' && complete) { S.antiScroll++; xp += 15; }
+  S.xp += xp;
+  // Streak
+  const today = dayKey();
+  if (S.streak.last !== today) { S.streak.count = S.streak.last === yesterdayKey() ? S.streak.count + 1 : 1; S.streak.last = today; S.streak.best = Math.max(S.streak.best, S.streak.count); }
+  updateDisplay();
+  const P = projections();
+  S.history.push({ t: now, tm: P.tm ? P.tm.score : null, toeic: P.toeic ? P.toeic.score : null });
+  S.sessions.push({ t: now, mode: cfg.mode, cat: cfg.cat, n: r.length, ok: okN, avgT: avgT ? Math.round(avgT) : null, raw: cfg.mode === 'sprint' && isTM(cfg.cat) ? okN * 4 : null, tm: P.tm ? P.tm.score : null, toeic: P.toeic ? P.toeic.score : null, reason });
+  // Jalons
+  const before = new Set(Object.keys(S.milestones));
+  const tmSprint = cfg.mode === 'sprint' && isTM(cfg.cat);
+  if (tmSprint && complete && SES.nQ >= 15) unlock('sprint1');
+  if (tmSprint && complete && SES.nQ >= 10 && avgT != null && reason === 'done' && avgT < 55000 && acc >= 0.6) unlock('sniper');
+  if (S.streak.count >= 7) unlock('week');
+  if (cfg.mode === 'sprint' && cfg.cat === 'tm_calc' && complete && r.length >= 10 && acc >= 0.8) unlock('calc80');
+  if (P.tm && P.tm.solid >= 4 && P.tm.score > 380) unlock('tm380');
+  if (P.tm && P.tm.solid >= 4 && P.tm.score > 420) unlock('tm420');
+  if (P.toeic && P.toeic.cov === 2 && P.toeic.score > 850) unlock('toeic850');
+  if (S.eliminated >= 10) unlock('traps10');
+  const listenN = r.filter(x => CATS[x.q.cat].listen).length;
+  if (complete && SES.audioUsed && SES.minRate != null && SES.minRate >= 1.15 && listenN >= 3 && r.filter(x => CATS[x.q.cat].listen && x.ok).length / listenN >= 0.7) unlock('audio115');
+  const newMs = Object.keys(S.milestones).filter(k => !before.has(k));
+  save();
+  SFX.end();
+  renderEnd(reason, { okN, acc, avgT, xp: xp + newMs.length * 50, P, newMs });
+  renderHeader();
+  const lv = level(S.xp).lv; if (lv > SES.levelBefore) setTimeout(() => { SFX.badge(); toast('⬆️', 'Niveau ' + lv + ' atteint !', '', 'ms'); }, 900);
+}
+function deltaLine(name, a, b, max) {
+  if (!b) return '';
+  if (!a) return `<div class="dl"><span>${name} projeté</span><span class="v">${b.score}<span class="dim">/${max}</span> <span class="dim" style="font-size:12px">· 1re estimation</span></span></div>`;
+  const d = b.score - a.score;
+  return `<div class="dl"><span>${name} projeté</span><span class="v">${a.score} → ${b.score} <span class="delta ${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${d > 0 ? '+' + d : d < 0 ? d : '='}</span></span></div>`;
+}
+function renderEnd(reason, o) {
+  const cfg = SES.cfg, r = SES.results;
+  $('#sProgBar').style.width = '100%'; $('#sPace').style.width = '0';
+  $('#sProgTxt').textContent = 'Bilan';
+  const tmSprint = cfg.mode === 'sprint' && isTM(cfg.cat);
+  const title = reason === 'time' ? '⏱ Temps écoulé' : cfg.mode === 'anti' && reason === 'done' ? '⚡ Anti-Scroll gagné' : reason === 'quit' ? 'Session interrompue' : 'Session terminée';
+  const hero = tmSprint ? `${o.okN * 4}<small>/${SES.nQ * 4}</small>` : `${o.okN}<small>/${r.length}</small>`;
+  let h = `<div class="end-hero"><div class="k">${esc(title)}</div><div class="sc num">${hero}</div><div class="muted">${tmSprint ? `${o.okN} bonne${o.okN > 1 ? 's' : ''} réponse${o.okN > 1 ? 's' : ''} sur ${SES.nQ} · barème +4 / 0` : pctS(o.acc) + ' de réussite'}</div></div>
+    <div class="end-stats">
+      <div class="kpi"><div class="v num">${o.avgT ? secs(o.avgT) : '—'}</div><div class="k">par question</div></div>
+      <div class="kpi"><div class="v num">×${SES.maxCombo}</div><div class="k">combo max</div></div>
+      <div class="kpi"><div class="v num" style="color:var(--ac2)">+${o.xp}</div><div class="k">XP</div></div>
+    </div>
+    <div class="card">${deltaLine('TAGE MAGE', SES.projBefore.tm, o.P.tm, 600)}${deltaLine('TOEIC', SES.projBefore.toeic, o.P.toeic, 990)}
+      <div class="dl"><span>Pièges en carnet</span><span class="v">${errCount()}</span></div></div>`;
+  if (o.newMs.length) h += `<div class="card" style="margin-top:10px;border-color:rgba(124,108,255,.5)">${o.newMs.map(id => { const m = MILES.find(x => x.id === id); return `<div class="row" style="padding:4px 0"><span style="font-size:20px">${m.ic}</span><b>${esc(m.n)}</b><span class="sp"></span><span class="tag tm">+50 XP</span></div>`; }).join('')}</div>`;
+  const errs = r.filter(x => !x.ok).length;
+  h += `<h2>Correction détaillée ${errs ? `· ${errs} erreur${errs > 1 ? 's' : ''}` : '· sans faute'}</h2>`;
+  r.forEach((x, i) => {
+    const q = x.q, ch = x.ch;
+    const qTxt = q.cat === 't_p2' ? (q.script ? 'Q : ' + q.script.question : 'Question audio') : q.text;
+    const labels = q.cat === 't_p2' ? (q.script ? q.script.choices : ['', '', '']) : q.choices;
+    const yours = ch >= 0 ? `${LET[ch]}. ${labels[ch]}` : 'Non répondu';
+    h += `<div class="corr ${x.ok ? 'ok' : 'ko'}"><div class="row"><span class="tag ${isTM(q.cat) ? 'tm' : 'to'}">${esc(CATS[q.cat].s)}</span><span class="dim" style="font-size:12px">Q${i + 1}${x.t != null ? ' · ' + secs(x.t) : ''}</span><span class="sp"></span>${x.ok ? '<span class="tag ok">+' + (isTM(q.cat) ? 4 : 1) + '</span>' : '<span class="tag ko">0</span>'}</div>
+      <div class="q">${esc(qTxt.length > 420 ? qTxt.slice(0, 420) + '…' : qTxt)}</div>
+      <div class="a">${x.ok ? `<span style="color:var(--ok)">✓ ${esc(yours)}</span>` : `<span style="color:var(--ko)">✗ ${esc(yours)}</span><br><span style="color:var(--ok)">✓ ${LET[q.answer]}. ${esc(labels[q.answer])}</span>`}</div>
+      ${!x.ok ? `<div class="trap">⚠ Piège : ${esc(trapFor(q, ch))}</div>` : ''}
+      ${q.explain ? `<div class="ex">${esc(q.explain)}</div>` : ''}</div>`;
+  });
+  sBody.innerHTML = h; sBody.scrollTop = 0;
+  sFoot.innerHTML = `<button class="btn" id="endHome">Accueil</button><button class="btn pri" id="endAgain">${cfg.mode === 'anti' ? 'Encore 3' : 'Rejouer'}</button>`;
+  $('#endHome').addEventListener('click', closeSession);
+  $('#endAgain').addEventListener('click', () => { const c = cfg; closeSession(); startSession(c); });
+}
+
+/* ---------------------------- PWA (manifest + icône) --------------------- */
+(function pwa() {
+  try {
+    const c = document.createElement('canvas'); c.width = c.height = 512;
+    const g = c.getContext('2d');
+    const gr = g.createLinearGradient(0, 0, 512, 512); gr.addColorStop(0, '#8D7DFF'); gr.addColorStop(0.55, '#4F46E5'); gr.addColorStop(1, '#0E7490');
+    g.fillStyle = '#0A0B0E'; g.fillRect(0, 0, 512, 512);
+    g.fillStyle = gr; const r = 112; g.beginPath(); g.moveTo(r, 0); g.arcTo(512, 0, 512, 512, r); g.arcTo(512, 512, 0, 512, r); g.arcTo(0, 512, 0, 0, r); g.arcTo(0, 0, 512, 0, r); g.fill();
+    g.fillStyle = '#fff'; g.beginPath(); const P = [[290, 70], [130, 290], [245, 290], [222, 442], [382, 222], [267, 222], [290, 70]];
+    P.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.fill();
+    const png = c.toDataURL('image/png');
+    const add = (rel, href, extra) => { const l = document.createElement('link'); l.rel = rel; l.href = href; Object.assign(l, extra || {}); document.head.appendChild(l); };
+    add('icon', png); add('apple-touch-icon', png);
+    const base = location.href.split('#')[0].split('?')[0];
+    const manifest = { name: 'Antiscroll · TAGE MAGE & TOEIC', short_name: 'Antiscroll', start_url: base, scope: base.replace(/[^/]*$/, ''), display: 'standalone', orientation: 'portrait', background_color: '#0A0B0E', theme_color: '#0A0B0E', icons: [{ src: png, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }] };
+    add('manifest', 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(manifest)));
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+  } catch (e) { /* non bloquant */ }
+})();
+
+/* --------------------------------- Démarrage ----------------------------- */
+document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+buildCache();
+show('home');
+if (!localStorage.getItem(KEY)) save();
+window.__antiscroll = { get state() { return S; }, projections, calcProjections, AUD, startSession, doImport, GEN };
+})();
+
+</script>
+</body>
+</html>

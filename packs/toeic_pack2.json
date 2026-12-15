@@ -1,0 +1,559 @@
+[
+ {
+  "id": "pack2_p5_01",
+  "cat": "t_p5",
+  "text": "------- the replacement parts arrive by Friday, the assembly line will resume full production next week.",
+  "choices": [
+   "Provided that",
+   "Despite",
+   "Whereas",
+   "Unless"
+  ],
+  "answer": "A",
+  "trap": "Connecteur de condition",
+  "traps": {
+   "B": "Despite + nom, jamais + sujet + verbe",
+   "C": "Whereas oppose deux faits, pas de condition",
+   "D": "Unless = « sauf si » : sens inverse, illogique ici"
+  },
+  "explain": "Une proposition suit et la reprise dépend de la livraison ⇒ provided that = à condition que.\nPiège : unless (sauf si) inverse le sens."
+ },
+ {
+  "id": "pack2_p5_02",
+  "cat": "t_p5",
+  "text": "Sales in the northern region rose by 8 percent, ------- those in the southern region remained flat.",
+  "choices": [
+   "despite",
+   "provided that",
+   "whereas",
+   "so that"
+  ],
+  "answer": "C",
+  "trap": "Connecteur d’opposition",
+  "traps": {
+   "A": "Despite + nom ; ici une proposition (those… remained)",
+   "B": "Condition illogique : on compare deux faits",
+   "D": "So that = but, pas d’opposition"
+  },
+  "explain": "Deux faits mis en contraste (hausse au nord / stagnation au sud) ⇒ whereas.\nPiège : despite exige un groupe nominal."
+ },
+ {
+  "id": "pack2_p5_03",
+  "cat": "t_p5",
+  "text": "The quarterly results ------- to shareholders before the press conference begins.",
+  "choices": [
+   "will be presented",
+   "will present",
+   "presenting",
+   "have presented"
+  ],
+  "answer": "A",
+  "trap": "Voix passive",
+  "traps": {
+   "B": "Voix active : les résultats ne présentent pas, ils sont présentés",
+   "C": "Forme en -ing sans auxiliaire : pas de verbe conjugué",
+   "D": "Voix active et present perfect : incompatibles avec le sujet et le futur (before… begins)"
+  },
+  "explain": "Le sujet (results) subit l’action et le repère est futur ⇒ futur passif : will be presented.\nPiège : will present (actif)."
+ },
+ {
+  "id": "pack2_p5_04",
+  "cat": "t_p5",
+  "text": "The procurement team must ensure that all suppliers comply ------- the company’s code of conduct.",
+  "choices": [
+   "to",
+   "with",
+   "by",
+   "for"
+  ],
+  "answer": "B",
+  "trap": "Collocation verbe + préposition",
+  "traps": {
+   "A": "Calque du français « se conformer à »",
+   "C": "By = par / au plus tard",
+   "D": "Préposition sans lien avec comply"
+  },
+  "explain": "Collocation figée : comply with (se conformer à).\nPiège : « to », calqué sur le français."
+ },
+ {
+  "id": "pack2_p5_05",
+  "cat": "t_p5",
+  "text": "The new scheduling software has led to a ------- reduction in overtime costs.",
+  "choices": [
+   "consider",
+   "considerable",
+   "considerate",
+   "considerably"
+  ],
+  "answer": "B",
+  "trap": "Famille de mots proches",
+  "traps": {
+   "A": "Verbe : il faut un adjectif devant le nom reduction",
+   "C": "Paronyme : considerate = attentionné, prévenant",
+   "D": "Adverbe : ne peut pas qualifier un nom"
+  },
+  "explain": "Devant le nom « reduction » : adjectif ⇒ considerable (important).\nPiège : considerate (attentionné), adjectif mais faux sens."
+ },
+ {
+  "id": "pack2_p5_06",
+  "cat": "t_p5",
+  "text": "Despite ------- the deadline by two weeks, the contractor was not charged any penalty.",
+  "choices": [
+   "miss",
+   "missed",
+   "missing",
+   "misses"
+  ],
+  "answer": "C",
+  "trap": "Despite + V-ing",
+  "traps": {
+   "A": "Base verbale impossible après une préposition",
+   "B": "Participe passé seul après despite : agrammatical",
+   "D": "Verbe conjugué impossible après une préposition"
+  },
+  "explain": "Despite est une préposition ⇒ nom ou V-ing : despite missing the deadline.\nPiège : despite + forme conjuguée (missed / misses)."
+ },
+ {
+  "id": "pack2_p7_chat",
+  "cat": "t_p7",
+  "title": "Text-message chain",
+  "passage": "Lena Fischer [9:42 A.M.]\nMorning, Tom. The client from Vantro just moved our call to 2 P.M. Can you still join?\n\nTom Becker [9:44 A.M.]\nI’ve got the supplier audit until 2:30. Could you start without me?\n\nLena Fischer [9:45 A.M.]\nSure. I’ll handle the pricing questions, but they’ll want details on the delivery schedule.\n\nTom Becker [9:47 A.M.]\nFine. I’ll send you the updated timeline before noon. Just tell them I’ll call them back by 4.",
+  "questions": [
+   {
+    "text": "What is suggested about Mr. Becker?",
+    "choices": [
+     "He will not be available at the start of the call.",
+     "He is the main contact at Vantro.",
+     "He will answer the client’s pricing questions.",
+     "He has already sent the delivery timeline."
+    ],
+    "answer": "A",
+    "trap": "Inférence (suggested)",
+    "traps": {
+     "B": "Contresens : Vantro est le client, pas l’employeur de M. Becker",
+     "C": "Inversion des rôles : c’est Mme Fischer qui gère les prix",
+     "D": "Futur pris pour un passé : il l’enverra avant midi"
+    },
+    "explain": "Son audit dure jusqu’à 14 h 30 alors que l’appel commence à 14 h ⇒ absent au début.\nPiège : attribuer à M. Becker le rôle de Mme Fischer (les prix)."
+   },
+   {
+    "text": "What will Ms. Fischer most likely receive before noon?",
+    "choices": [
+     "A price list from the client",
+     "An audit report",
+     "A call from Vantro",
+     "A revised schedule for deliveries"
+    ],
+    "answer": "D",
+    "trap": "Paraphrase",
+    "traps": {
+     "A": "Les prix sont un sujet de l’appel, pas un document envoyé",
+     "B": "Mot du texte détourné : l’audit est l’occupation de M. Becker",
+     "C": "Le client appellera à 14 h, pas avant midi"
+    },
+    "explain": "« I’ll send you the updated timeline before noon » ⇒ revised schedule for deliveries.\nPiège : « audit » ou « call », mots du texte réutilisés hors contexte."
+   }
+  ]
+ },
+ {
+  "id": "pack2_p7_memo",
+  "cat": "t_p7",
+  "title": "Memo",
+  "passage": "MEMO\nTo: All Riverside Plant employees\nFrom: Facilities Department\nRe: Cafeteria upgrade\n\nThe staff cafeteria will close from 2 to 13 June for a full kitchen upgrade. During this period, a food truck will be stationed next to the visitor car park from 11:30 A.M. to 2 P.M., and employees may use their meal cards there as usual. Hot drinks will remain available from the vending machines in Building C.\n\nWhen the cafeteria reopens, it will offer extended hours (7 A.M. to 7 P.M.) to accommodate the evening shift.",
+  "questions": [
+   {
+    "text": "Which of the following is NOT stated in the memo?",
+    "choices": [
+     "Meal cards will be accepted at a temporary outlet.",
+     "Hot drinks can be obtained in another building.",
+     "Meal prices will increase after the upgrade.",
+     "The cafeteria will serve evening workers after it reopens."
+    ],
+    "answer": "C",
+    "trap": "Question négative (NOT stated)",
+    "traps": {
+     "A": "Question NOT : c’est indiqué (food truck, meal cards as usual)",
+     "B": "Question NOT : c’est indiqué (vending machines in Building C)",
+     "D": "Question NOT : c’est indiqué (extended hours for the evening shift)"
+    },
+    "explain": "Question NOT : les trois autres sont des paraphrases du mémo. Les prix ne sont jamais mentionnés.\nPiège : rejeter une bonne paraphrase parce qu’elle ne reprend pas les mots exacts."
+   },
+   {
+    "text": "What is the purpose of the memo?",
+    "choices": [
+     "To announce temporary changes to dining services",
+     "To recruit staff for the evening shift",
+     "To inform employees about a new parking policy",
+     "To request feedback on the cafeteria menu"
+    ],
+    "answer": "A",
+    "trap": "Objectif du document",
+    "traps": {
+     "B": "Détail (evening shift) pris pour l’objet du mémo",
+     "C": "Mot du texte détourné (visitor car park)",
+     "D": "Hors texte"
+    },
+    "explain": "Fermeture de la cafétéria + solutions provisoires + nouveaux horaires ⇒ changements temporaires de la restauration.\nPiège : un détail pris pour l’idée principale."
+   }
+  ]
+ },
+ {
+  "id": "pack2_p2_01",
+  "cat": "t_p2",
+  "audioFile": "audio/pack2_p2_01.mp3",
+  "script": {
+   "question": "When is the new conveyor belt supposed to be installed?",
+   "choices": [
+    "Yes, it's installed on the second floor.",
+    "Didn't Kenji send out the schedule this morning?",
+    "The belt was a bit too loose."
+   ]
+  },
+  "answer": "B",
+  "trap": "Réponse par une question en retour",
+  "traps": {
+   "A": "« Yes » impossible après When + répétition de « installed »",
+   "C": "Répétition de « belt »"
+  },
+  "explain": "Wh-question : la bonne réponse renvoie au planning envoyé par Kenji (question en retour).\nPiège : oui/non + répétition de « installed »."
+ },
+ {
+  "id": "pack2_p2_02",
+  "cat": "t_p2",
+  "audioFile": "audio/pack2_p2_02.mp3",
+  "script": {
+   "question": "Have you had a chance to review the revised budget?",
+   "choices": [
+    "I'm going over it with finance at three.",
+    "It's a very reasonable chance.",
+    "The budget hotel near the airport."
+   ]
+  },
+  "answer": "A",
+  "trap": "Réponse indirecte (Yes/No)",
+  "traps": {
+   "B": "Répétition de « chance » avec un autre sens",
+   "C": "Répétition de « budget » (budget hotel = hôtel bon marché)"
+  },
+  "explain": "Yes/No question : réponse indirecte = « pas encore, je le vois avec la finance à 15 h ».\nPiège : mots de la question réutilisés avec un autre sens."
+ },
+ {
+  "id": "pack2_p2_03",
+  "cat": "t_p2",
+  "audioFile": "audio/pack2_p2_03.mp3",
+  "script": {
+   "question": "Isn't the Osaka shipment leaving today?",
+   "choices": [
+    "Yes, I'm leaving at five.",
+    "A shipping label, please.",
+    "Actually, it was pushed back to Thursday."
+   ]
+  },
+  "answer": "C",
+  "trap": "Question négative",
+  "traps": {
+   "A": "Répétition de « leaving » : c’est la personne qui part, pas l’envoi",
+   "B": "Son proche : shipment / shipping"
+  },
+  "explain": "Interro-négative : on répond sur le fond, « Actually » corrige l’information (reporté à jeudi).\nPiège : « Yes » + mot répété."
+ },
+ {
+  "id": "pack2_p2_04",
+  "cat": "t_p2",
+  "audioFile": "audio/pack2_p2_04.mp3",
+  "script": {
+   "question": "The printer on the third floor is jammed again.",
+   "choices": [
+    "Three copies, please.",
+    "Let's use the one by the lobby for now.",
+    "Yes, I'd like some jam."
+   ]
+  },
+  "answer": "B",
+  "trap": "Affirmation (statement)",
+  "traps": {
+   "A": "Son proche : third / three",
+   "C": "Son proche : jammed / jam"
+  },
+  "explain": "Statement : la bonne réponse propose une solution (utiliser l’imprimante du hall).\nPiège phonétique : third/three, jammed/jam."
+ },
+ {
+  "id": "pack2_p2_05",
+  "cat": "t_p2",
+  "audioFile": "audio/pack2_p2_05.mp3",
+  "script": {
+   "question": "Should we hold the training session in person or online?",
+   "choices": [
+    "Yes, we should.",
+    "The session lasted two hours.",
+    "Well, half the team is working remotely this month."
+   ]
+  },
+  "answer": "C",
+  "trap": "Question alternative (A or B)",
+  "traps": {
+   "A": "Oui/non impossible face à une question à choix (or)",
+   "B": "Répétition de « session » + mauvais temps"
+  },
+  "explain": "Question à choix : la réponse choisit implicitement (en ligne, la moitié de l’équipe est à distance).\nPiège : « Yes » répond à une question fermée."
+ },
+ {
+  "id": "pack2_p2_06",
+  "cat": "t_p2",
+  "audioFile": "audio/pack2_p2_06.mp3",
+  "script": {
+   "question": "Who's approving the travel expenses this quarter?",
+   "choices": [
+    "You'd better ask Ms. Patel in accounting.",
+    "About two thousand euros.",
+    "It was an expensive trip."
+   ]
+  },
+  "answer": "A",
+  "trap": "Renvoi vers un collègue",
+  "traps": {
+   "B": "Répond à How much, pas à Who",
+   "C": "Son proche : expenses / expensive"
+  },
+  "explain": "Who : la bonne réponse redirige vers la bonne personne (Ms. Patel).\nPiège : expenses / expensive, et réponse à How much."
+ },
+ {
+  "id": "pack2_p3_01",
+  "cat": "t_p34",
+  "part": 3,
+  "audioFile": "audio/pack2_p3_01.mp3",
+  "script": [
+   {
+    "s": "M",
+    "t": "Hannah, the packaging robot on line two stopped again. That's the third time this week."
+   },
+   {
+    "s": "W",
+    "t": "I know. I've checked the sensors, and they're fine. I think it's the control board. It's overheating."
+   },
+   {
+    "s": "M2",
+    "t": "How long would it take to replace it?"
+   },
+   {
+    "s": "W",
+    "t": "If we order the part today, it'll be here Monday. But we'd have to stop the line for about four hours to install it."
+   },
+   {
+    "s": "M2",
+    "t": "Hmm. We've got the Delmont order shipping on Tuesday."
+   },
+   {
+    "s": "M",
+    "t": "Well, we could run a night shift on line three this weekend to get ahead."
+   },
+   {
+    "s": "M2",
+    "t": "Let's do that. Carlos, set it up with HR. Hannah, go ahead and place the order."
+   }
+  ],
+  "questions": [
+   {
+    "text": "What problem are the speakers discussing?",
+    "choices": [
+     "A component in a machine is getting too hot.",
+     "A sensor has been installed incorrectly.",
+     "A production line is running too slowly.",
+     "An order was delivered to the wrong client."
+    ],
+    "answer": "A",
+    "trap": "Paraphrase du problème",
+    "traps": {
+     "B": "Mot entendu (sensors) mais ils fonctionnent",
+     "C": "Plausible mais jamais dit",
+     "D": "Hors dialogue"
+    },
+    "explain": "« the control board… it's overheating » ⇒ un composant chauffe trop.\nPiège : « sensors », mentionnés mais déclarés en bon état."
+   },
+   {
+    "text": "What does the man imply when he says, \"We've got the Delmont order shipping on Tuesday\"?",
+    "choices": [
+     "The Delmont order has already been shipped.",
+     "Stopping the line could put a deadline at risk.",
+     "He wants to cancel the Delmont order.",
+     "He will deliver the order personally."
+    ],
+    "answer": "B",
+    "trap": "Question d’intention (implied)",
+    "traps": {
+     "A": "Contresens : l’expédition est à venir",
+     "C": "Surinterprétation",
+     "D": "Hors dialogue"
+    },
+    "explain": "Il réagit aux 4 h d’arrêt : il craint de ne pas tenir l’expédition de mardi.\nPiège : prendre la phrase au sens littéral (simple information)."
+   },
+   {
+    "text": "What will Carlos most likely do next?",
+    "choices": [
+     "Order a replacement part",
+     "Install the new control board",
+     "Call the client to delay shipment",
+     "Arrange extra working hours with HR"
+    ],
+    "answer": "D",
+    "trap": "Déduction (next action)",
+    "traps": {
+     "A": "C’est Hannah qui passe la commande",
+     "B": "Rôle de la maintenance, et la pièce n’est pas arrivée",
+     "C": "Plausible mais jamais décidé"
+    },
+    "explain": "« Carlos, set it up with HR » après la proposition d’équipe de nuit ⇒ organiser des heures supplémentaires.\nPiège : attribuer à Carlos l’action d’Hannah."
+   }
+  ]
+ },
+ {
+  "id": "pack2_p3_02",
+  "cat": "t_p34",
+  "part": 3,
+  "audioFile": "audio/pack2_p3_02.mp3",
+  "script": [
+   {
+    "s": "W",
+    "t": "Hi Raj, did finance get back to you about our trip to the Munich trade show?"
+   },
+   {
+    "s": "M",
+    "t": "They did. They've approved the flights, but they've capped hotel costs at a hundred and eighty euros a night."
+   },
+   {
+    "s": "W",
+    "t": "That's going to be tricky. Everything near the exhibition center is at least two-fifty during the fair."
+   },
+   {
+    "s": "M",
+    "t": "I know. I was thinking we could stay in Augsburg instead. It's only forty minutes by train, and rooms there are half the price."
+   },
+   {
+    "s": "W",
+    "t": "That'd work, as long as we're at the booth by eight every morning."
+   },
+   {
+    "s": "M",
+    "t": "The first train gets in at seven-fifteen. I'll send you the timetable so you can see for yourself."
+   }
+  ],
+  "questions": [
+   {
+    "text": "What are the speakers mainly discussing?",
+    "choices": [
+     "Accommodation for a business event",
+     "A product launch in Munich",
+     "A refund for train tickets",
+     "Staffing for an exhibition booth"
+    ],
+    "answer": "A",
+    "trap": "Sujet principal",
+    "traps": {
+     "B": "Mot entendu (Munich) mais ce n’est pas un lancement",
+     "C": "Mot associé (train) détourné",
+     "D": "Détail (booth) pris pour le sujet"
+    },
+    "explain": "Plafond hôtelier, hôtels chers, logement à Augsburg ⇒ hébergement pour un salon professionnel.\nPiège : un détail entendu pris pour le sujet."
+   },
+   {
+    "text": "Why does the man suggest staying in Augsburg?",
+    "choices": [
+     "To be closer to the airport",
+     "Because the trade show has moved there",
+     "To keep costs within a spending limit",
+     "To meet a client who lives there"
+    ],
+    "answer": "C",
+    "trap": "Cause / paraphrase",
+    "traps": {
+     "A": "Hors dialogue",
+     "B": "Contresens : le salon reste à Munich",
+     "D": "Hors dialogue"
+    },
+    "explain": "Finance a plafonné l’hôtel à 180 € et Augsburg coûte moitié moins ⇒ respecter le budget.\nPiège : réponse plausible mais jamais évoquée."
+   },
+   {
+    "text": "Why does the man say, \"I'll send you the timetable so you can see for yourself\"?",
+    "choices": [
+     "To ask her to book the train tickets",
+     "To reassure the woman that they will be on time",
+     "To show that the train is cheaper than flying",
+     "To suggest moving the booth opening time"
+    ],
+    "answer": "B",
+    "trap": "Question d’intention",
+    "traps": {
+     "A": "Surinterprétation : il ne lui demande rien",
+     "C": "Hors sujet : on parle d’horaires",
+     "D": "Contresens : l’horaire du stand ne change pas"
+    },
+    "explain": "Elle doute de pouvoir être au stand à 8 h ; le premier train arrive à 7 h 15 ⇒ il la rassure.\nPiège : prendre « timetable » pour une demande de réservation."
+   }
+  ]
+ },
+ {
+  "id": "pack2_p4_01",
+  "cat": "t_p34",
+  "part": 4,
+  "audioFile": "audio/pack2_p4_01.mp3",
+  "script": [
+   {
+    "s": "N",
+    "t": "Hi, this is Marta Klein from Brightway Logistics, returning your call about the delayed pallets. I've looked into it, and the hold-up was at the port. Customs flagged a paperwork mismatch on the commercial invoice. It's not anything to do with the goods themselves. We've already submitted a corrected version, so the containers should be released by Wednesday afternoon. Since your warehouse closes early on Wednesdays, I'd suggest we schedule the delivery for Thursday morning instead. If that doesn't suit you, just let me know by the end of the day tomorrow, and I'll see what other slots we've got. And as a goodwill gesture, we'll be waiving the storage fees for the extra days at the port."
+   }
+  ],
+  "questions": [
+   {
+    "text": "Why were the pallets delayed?",
+    "choices": [
+     "Some of the goods were damaged.",
+     "There was an error in some documents.",
+     "Port workers were on strike.",
+     "The delivery address was incorrect."
+    ],
+    "answer": "B",
+    "trap": "Paraphrase de la cause",
+    "traps": {
+     "A": "Contresens : « not anything to do with the goods »",
+     "C": "Plausible mais jamais dit",
+     "D": "Hors message"
+    },
+    "explain": "« paperwork mismatch on the commercial invoice » ⇒ erreur dans des documents.\nPiège : la marchandise endommagée, explicitement écartée."
+   },
+   {
+    "text": "Why does the speaker suggest a Thursday delivery?",
+    "choices": [
+     "The containers won't be released until Thursday.",
+     "No trucks are available on Wednesday.",
+     "Customs requires another inspection.",
+     "The listener's facility has limited hours on Wednesday."
+    ],
+    "answer": "D",
+    "trap": "Paraphrase + piège de date",
+    "traps": {
+     "A": "Contresens : ils sont libérés mercredi après-midi",
+     "B": "Hors message",
+     "C": "Hors message"
+    },
+    "explain": "« your warehouse closes early on Wednesdays » ⇒ horaires réduits le mercredi.\nPiège : confondre la libération (mercredi) et la livraison (jeudi)."
+   },
+   {
+    "text": "What does the speaker offer to do?",
+    "choices": [
+     "Cancel some charges",
+     "Give a discount on future shipments",
+     "Upgrade to express delivery",
+     "Visit the listener's warehouse"
+    ],
+    "answer": "A",
+    "trap": "Paraphrase (waive = annuler)",
+    "traps": {
+     "B": "Plausible mais non proposé",
+     "C": "Hors message",
+     "D": "Hors message"
+    },
+    "explain": "« we'll be waiving the storage fees » ⇒ annuler certains frais.\nPiège : la remise sur les envois futurs, jamais proposée."
+   }
+  ]
+ }
+]
