@@ -1878,7 +1878,7 @@ function startSession(cfg) {
   if (!items.length) { toast('🫙', cfg.mode === 'carnet' ? 'Carnet vide : bravo !' : 'Aucune question disponible', cfg.mode === 'carnet' ? '' : 'Importe des annales dans l’onglet Données.'); return; }
   const nQ = items.reduce((a, it) => a + (it.type === 'group' ? it.qs.length : 1), 0);
   const tmSprint = cfg.mode === 'sprint' && isTM(cfg.cat);
-  SES = { cfg, items, idx: 0, qn: 0, nQ, results: [], combo: 0, maxCombo: 0, xp: 0, start: Date.now(), limit: tmSprint ? nQ * TM_BUDGET : null,
+  SES = { cfg, items, idx: 0, qn: 0, nQ, results: [], combo: 0, maxCombo: 0, xp: 0, start: Date.now(), paused: 0, pauseAt: null, limit: tmSprint ? nQ * TM_BUDGET : null,
     sprint: cfg.mode === 'sprint', projBefore: projections(), levelBefore: level(S.xp).lv, minRate: null, audioUsed: false, timer: null, done: false };
   $('#session').hidden = false; document.body.style.overflow = 'hidden';
   $('#sLabel').textContent = modeLabel(cfg);
@@ -1903,7 +1903,7 @@ function tick() {
     const rem = SES.limit - (now - SES.start);
     tEl.textContent = mmss(rem); tEl.classList.toggle('low', rem < 120000);
     if (rem <= 0) { finish('time'); return; }
-  } else { tEl.textContent = mmss(now - SES.start); tEl.classList.remove('low'); }
+  } else { tEl.textContent = mmss(now - SES.start - SES.paused - (SES.pauseAt ? now - SES.pauseAt : 0)); tEl.classList.remove('low'); }   // chrono figé pendant la lecture de la correction
   const it = curItem(), p = $('#sPace');
   const tgt = it && !SES.answered ? paceTarget(it) : null;
   if (tgt) {
@@ -1952,6 +1952,7 @@ function crossGrid(x) {
 }
 function renderItem() {
   const it = curItem();
+  if (SES.pauseAt) { SES.paused += Date.now() - SES.pauseAt; SES.pauseAt = null; }
   SES.qStart = Date.now(); SES.answered = false; SES.sel = it.type === 'group' ? new Array(it.qs.length).fill(-1) : -1;
   SES.played = false; SES.playing = false; SES.cd = null;
   AUD.stop();
@@ -2109,7 +2110,8 @@ function validate() {
     setTimeout(() => next(), 260);
     return;
   }
-  // Mode entraînement : correction immédiate
+  // Mode entraînement : correction immédiate (le chrono s'arrête pendant la lecture)
+  if (!SES.limit) SES.pauseAt = Date.now();
   qs.forEach((q, k) => {
     const box = $(`.chs[data-g="${k}"]`, sBody);
     $$('.ch', box).forEach(b => { const i = +b.dataset.i; b.classList.remove('sel'); b.disabled = true; if (i === q.answer) b.classList.add('ok'); else if (i === sels[k]) b.classList.add('ko'); else b.classList.add('fade'); });
