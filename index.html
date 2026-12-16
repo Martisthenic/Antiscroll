@@ -1047,7 +1047,7 @@ const qLabels = q => isAudioQ(q.cat) ? (q.script ? q.script.choices : new Array(
 const audioQText = q => q.cat === 't_p1' ? 'Photo — choisis la phrase qui la décrit' : (q.script ? q.script.question : 'Question audio');
 const TM_TARGET = 60000, TM_BUDGET = 80000; // 60 s = rythme cible ; 80 s = budget réel (20 min / 15)
 
-const BUILD = '20261216-1241';
+const BUILD = '20261216-1410';
 // Détecte une nouvelle version publiée (cache du navigateur/iOS trop collant) et propose de recharger.
 function checkUpdate() {
   if (!/^https?:$/.test(location.protocol) || !navigator.onLine) return;
@@ -1362,7 +1362,7 @@ const AUD = (() => {
 /* ----------------------------- Projections ------------------------------- */
 // Notation v2 : fenêtre de 80 réponses, décroissance 0,97, ancrage fort (8 réponses fictives
 // à 50 %), temps médian, aucune recopie vers les sous-tests non mesurés, score affiché lissé.
-const SC = { WIN: 80, DECAY: 0.97, PRIOR_W: 8, PRIOR: 0.5, BASE: 0.5, EMA: 0.3 };
+const SC = { WIN: 80, DECAY: 0.97, PRIOR_W: 8, PRIOR: 0.5, BASE: 0.5, EMA_Q: 0.025 };
 const median = a => { if (!a.length) return null; const b = a.slice().sort((x, y) => x - y), m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
 function catPerf(cats) {
   cats = [].concat(cats);
@@ -1413,12 +1413,14 @@ function calcProjections() {
 const r5 = x => Math.round(x / 5) * 5;
 // Lissage exponentiel du score affiché, mis à jour une fois par session.
 // Seul l'examen travaillé pendant la session est mis à jour (une session TAGE MAGE ne touche pas au TOEIC).
+// Le poids d'une session dépend du nombre de réponses de l'examen concerné :
+// 1 réponse ≈ 2,5 %, 15 réponses ≈ 32 % (≈ l'ancien lissage d'un sprint complet).
 function updateDisplay(touched) {
   const C = calcProjections(), d = S.disp;
-  const ema = (old, nv) => nv == null ? old : old == null ? nv : (1 - SC.EMA) * old + SC.EMA * nv;
-  if (C.tm && touched.tm) d.tm = ema(d.tm, C.tm.score);
-  if (C.toeic && touched.R) d.R = ema(d.R, C.toeic.R);
-  if (C.toeic && touched.L) d.L = ema(d.L, C.toeic.L);
+  const ema = (old, nv, n) => { if (nv == null || !n) return old; if (old == null) return nv; const a = 1 - Math.pow(1 - SC.EMA_Q, n); return (1 - a) * old + a * nv; };
+  if (C.tm && touched.tm) d.tm = ema(d.tm, C.tm.score, touched.tm);
+  if (C.toeic && touched.R) d.R = ema(d.R, C.toeic.R, touched.R);
+  if (C.toeic && touched.L) d.L = ema(d.L, C.toeic.L, touched.L);
 }
 function projections() {
   const C = calcProjections(), d = S.disp;
@@ -1543,7 +1545,7 @@ function renderHome() {
     </div>
     <button class="cta" data-start="anti">
       <span class="bolt"><svg viewBox="0 0 24 24" fill="#fff"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span>
-      <span><b>Anti-Scroll</b><span>3 questions · ~3 min · au lieu d’ouvrir un réseau</span></span>
+      <span><b>Anti-Scroll · ${antiNext() === 'toeic' ? 'TOEIC' : 'TAGE MAGE'}</b><span>5 questions · ~5 min · au lieu d’ouvrir un réseau</span></span>
     </button>
     <div class="kpis">
       <div class="kpi"><div class="v num">${st}<span style="font-size:14px"> 🔥</span></div><div class="k">jours d’affilée${S.streak.best > st ? ` · record ${S.streak.best}` : ''}</div></div>
@@ -1949,14 +1951,16 @@ function bindSaveSection() {
 let SES = null;
 const sBody = $('#sBody'), sFoot = $('#sFoot');
 
+function antiNext() { const l = S.sessions.slice().reverse().find(s => s.mode === 'anti' && s.exam); return l && l.exam === 'tm' ? 'toeic' : 'tm'; }
 function buildItems(cfg) {
   const items = [];
   const Q = q => q && items.push({ type: 'q', q });
   if (cfg.mode === 'anti') {
-    Q(genQ(pick(['tm_calc', 'tm_log'])));
-    Q(Math.random() < 0.65 ? genQ('tm_cm') : (bankPick('tm_rais', 1)[0] || genQ('tm_cm')));
-    const t = Math.random() < 0.55 ? bankPick('t_p5', 1)[0] || bankPick('t_p2', 1)[0] : bankPick('t_p2', 1)[0] || bankPick('t_p5', 1)[0];
-    Q(t);
+    // 5 questions d'un seul examen, en alternance TAGE MAGE / TOEIC.
+    const one = c => { const b = CATS[c].gen && Math.random() < 0.5 ? null : bankPick(c, 1)[0]; return b || (CATS[c].gen ? genQ(c) : null); };
+    const fill = (list, back) => { list.forEach(c => { const q = one(c) || one(back); if (q && !items.some(it => it.q.id === q.id)) Q(q); }); };
+    if (cfg.exam === 'toeic') fill(shuffle(['t_p5', 't_p5', 't_p5', pick(['t_p2', 't_p1']), 't_p2']), 't_p5');
+    else fill(shuffle(['tm_calc', 'tm_log', 'tm_cm', pick(['tm_rais', 'tm_expr']), pick(['tm_calc', 'tm_cm', 'tm_rais', 'tm_expr'])]), 'tm_calc');
     return items;
   }
   if (cfg.mode === 'sprint') {
@@ -1983,6 +1987,7 @@ function buildItems(cfg) {
 const modeLabel = cfg => cfg.mode === 'anti' ? 'Anti-Scroll' : cfg.mode === 'carnet' ? 'Carnet de pièges' : CATS[cfg.cat].n + (cfg.n ? ' · ' + cfg.n : '');
 
 function startSession(cfg) {
+  if (cfg.mode === 'anti') cfg = Object.assign({}, cfg, { exam: antiNext() });
   SFX.unlock(); AUD.unlock();
   const items = buildItems(cfg);
   if (!items.length) { toast('🫙', cfg.mode === 'carnet' ? 'Carnet vide : bravo !' : 'Aucune question disponible', cfg.mode === 'carnet' ? '' : 'Importe des annales dans l’onglet Données.'); return; }
@@ -2294,10 +2299,11 @@ function finish(reason) {
   // Streak
   const today = dayKey();
   if (S.streak.last !== today) { S.streak.count = S.streak.last === yesterdayKey() ? S.streak.count + 1 : 1; S.streak.last = today; S.streak.best = Math.max(S.streak.best, S.streak.count); }
-  updateDisplay({ tm: r.some(x => isTM(x.q.cat)), R: r.some(x => CATS[x.q.cat].sec === 'R'), L: r.some(x => CATS[x.q.cat].sec === 'L') });
+  const answered = r.filter(x => !x.blank);
+  updateDisplay({ tm: answered.filter(x => isTM(x.q.cat)).length, R: answered.filter(x => CATS[x.q.cat].sec === 'R').length, L: answered.filter(x => CATS[x.q.cat].sec === 'L').length });
   const P = projections();
   S.history.push({ t: now, tm: P.tm ? P.tm.score : null, toeic: P.toeic ? P.toeic.score : null });
-  S.sessions.push({ t: now, mode: cfg.mode, cat: cfg.cat, n: r.length, ok: okN, avgT: avgT ? Math.round(avgT) : null, raw: cfg.mode === 'sprint' && isTM(cfg.cat) ? okN * 4 : null, tm: P.tm ? P.tm.score : null, toeic: P.toeic ? P.toeic.score : null, reason });
+  S.sessions.push({ t: now, mode: cfg.mode, cat: cfg.cat, exam: cfg.exam, n: r.length, ok: okN, avgT: avgT ? Math.round(avgT) : null, raw: cfg.mode === 'sprint' && isTM(cfg.cat) ? okN * 4 : null, tm: P.tm ? P.tm.score : null, toeic: P.toeic ? P.toeic.score : null, reason });
   // Jalons
   const before = new Set(Object.keys(S.milestones));
   const tmSprint = cfg.mode === 'sprint' && isTM(cfg.cat);
@@ -2354,7 +2360,7 @@ function renderEnd(reason, o) {
       ${q.explain ? `<div class="ex">${rich(q.explain)}</div>` : ''}</div>`;
   });
   sBody.innerHTML = h; sBody.scrollTop = 0;
-  sFoot.innerHTML = `<button class="btn" id="endHome">Accueil</button><button class="btn pri" id="endAgain">${cfg.mode === 'anti' ? 'Encore 3' : 'Rejouer'}</button>`;
+  sFoot.innerHTML = `<button class="btn" id="endHome">Accueil</button><button class="btn pri" id="endAgain">${cfg.mode === 'anti' ? 'Encore 5' : 'Rejouer'}</button>`;
   $('#endHome').addEventListener('click', closeSession);
   $('#endAgain').addEventListener('click', () => { const c = cfg; closeSession(); startSession(c); });
 }
