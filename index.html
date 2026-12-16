@@ -85,6 +85,8 @@ h2:first-child{margin-top:6px}
 .delta{font-size:12px;font-weight:700}.delta.up{color:var(--ok)}.delta.dn{color:var(--ko)}
 .cta{width:100%;margin-top:12px;border-radius:20px;padding:18px 18px;text-align:left;background:radial-gradient(120% 140% at 0% 0%,#8D7DFF 0%,#5B4BF0 45%,#3B2FC0 100%);color:#fff;box-shadow:0 14px 40px -14px rgba(124,108,255,.75),inset 0 1px 0 rgba(255,255,255,.22);display:flex;align-items:center;gap:14px;transition:transform .1s}
 .cta:active{transform:scale(.98)}
+.ctas{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.ctas .cta{margin-top:0;padding:14px 12px;gap:10px;border-radius:18px}.ctas .cta .bolt{width:36px;height:36px;border-radius:11px}.ctas .cta .bolt svg{width:20px;height:20px}.ctas .cta b{font-size:16px}.ctas .cta span{font-size:11.5px}
+.cta.toeic{background:radial-gradient(120% 140% at 0% 0%,#3FD8EE 0%,#0E9FC0 45%,#0B6E8C 100%);box-shadow:0 14px 40px -14px rgba(34,211,238,.6),inset 0 1px 0 rgba(255,255,255,.22)}
 .cta .bolt{width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.16);display:grid;place-items:center;flex:none}
 .cta .bolt svg{width:26px;height:26px}
 .cta b{display:block;font-size:19px;letter-spacing:-.01em}
@@ -1063,7 +1065,7 @@ function qPace(q, first) {
   return { t: t * 1000, m: m * 1000 };
 }
 
-const BUILD = '20261216-1445';
+const BUILD = '20261216-1453';
 // Détecte une nouvelle version publiée (cache du navigateur/iOS trop collant) et propose de recharger.
 function checkUpdate() {
   if (!/^https?:$/.test(location.protocol) || !navigator.onLine) return;
@@ -1558,10 +1560,10 @@ function renderHome() {
         <div class="big num">${P.toeic ? P.toeic.score : '—'}<small>/990</small></div>
         <div class="sub">${P.toeic ? `L ${P.toeic.L} · R ${P.toeic.R}${P.toeic.cov < 2 ? ' · partiel' : ''}${deltaSince('toeic', 7)}` : 'Fais une session pour estimer'}</div></div>
     </div>
-    <button class="cta" data-start="anti">
+    <div class="ctas">${[['tm', 'TAGE MAGE'], ['toeic', 'TOEIC']].map(([k, n]) => `<button class="cta ${k}" data-start="anti:${k}">
       <span class="bolt"><svg viewBox="0 0 24 24" fill="#fff"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span>
-      <span><b>Anti-Scroll · ${antiNext() === 'toeic' ? 'TOEIC' : 'TAGE MAGE'}</b><span>5 questions · ~5 min · au lieu d’ouvrir un réseau</span></span>
-    </button>
+      <span><b>${n}</b><span>Anti-Scroll · 5 min</span></span>
+    </button>`).join('')}</div>
     <div class="kpis">
       <div class="kpi"><div class="v num">${st}<span style="font-size:14px"> 🔥</span></div><div class="k">jours d’affilée${S.streak.best > st ? ` · record ${S.streak.best}` : ''}</div></div>
       <div class="kpi"><div class="v num">${S.antiScroll}</div><div class="k">Anti-Scroll gagnés</div></div>
@@ -2002,7 +2004,7 @@ function buildItems(cfg) {
 const modeLabel = cfg => cfg.mode === 'anti' ? 'Anti-Scroll' : cfg.mode === 'carnet' ? 'Carnet de pièges' : CATS[cfg.cat].n + (cfg.n ? ' · ' + cfg.n : '');
 
 function startSession(cfg) {
-  if (cfg.mode === 'anti') cfg = Object.assign({}, cfg, { exam: antiNext() });
+  if (cfg.mode === 'anti') cfg = Object.assign({}, cfg, { exam: cfg.exam || (cfg.cat === 'toeic' || cfg.cat === 'tm' ? cfg.cat : antiNext()), cat: null });
   SFX.unlock(); AUD.unlock();
   const items = buildItems(cfg);
   if (!items.length) { toast('🫙', cfg.mode === 'carnet' ? 'Carnet vide : bravo !' : 'Aucune question disponible', cfg.mode === 'carnet' ? '' : 'Importe des annales dans l’onglet Données.'); return; }
