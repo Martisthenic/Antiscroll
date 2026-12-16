@@ -1697,6 +1697,13 @@ function parseAns(a) {
   if (typeof a === 'string') { const s = a.trim().toUpperCase(); if (/^[A-E]$/.test(s)) return s.charCodeAt(0) - 65; if (/^\d+$/.test(s)) return +s; }
   return -1;
 }
+// Séries doubles importées : { v: [...], h: [...], vi, hi } avec « ? » à l'intersection.
+function normCross(x) {
+  if (!x || !Array.isArray(x.v) || !Array.isArray(x.h)) return {};
+  const v = x.v.map(String), h = x.h.map(String), vi = +x.vi, hi = +x.hi;
+  if (!(vi >= 0 && vi < v.length && hi >= 0 && hi < h.length && v[vi] === '?' && h[hi] === '?')) throw new Error('"cross" invalide');
+  return { cross: { v, h, vi, hi } };
+}
 function vQ(o, cat, id, extra) {
   const n = nChoices(cat);
   if (typeof o.text !== 'string' || !o.text.trim()) throw new Error('champ "text" manquant');
@@ -1704,7 +1711,7 @@ function vQ(o, cat, id, extra) {
   if (o.choices.some(c => typeof c !== 'string' && typeof c !== 'number')) throw new Error('"choices" doit contenir des textes');
   const ans = parseAns(o.answer);
   if (ans < 0 || ans >= n) throw new Error('"answer" invalide (lettre ou index)');
-  return Object.assign({ id, cat, text: o.text.trim(), choices: o.choices.map(String), answer: ans, explain: o.explain ? String(o.explain) : '', trap: o.trap ? String(o.trap) : '', traps: normTraps(o.traps, n) }, extra || {});
+  return Object.assign({ id, cat, text: o.text.trim(), choices: o.choices.map(String), answer: ans, explain: o.explain ? String(o.explain) : '', trap: o.trap ? String(o.trap) : '', traps: normTraps(o.traps, n) }, normCross(o.cross), extra || {});
 }
 function normalizeImport(it) {
   if (!it || typeof it !== 'object') throw new Error('élément non objet');
@@ -1858,7 +1865,9 @@ function buildItems(cfg) {
   }
   if (cfg.mode === 'sprint') {
     const c = cfg.cat;
-    if (CATS[c].gen) { for (let i = 0; i < 15; i++) Q(genQ(c)); return items; }
+    if (CATS[c].gen) { // annales importées (les moins vues d'abord, max 7) complétées par le générateur
+      const qs = bankPick(c, 7); while (qs.length < 15) { const g = genQ(c); if (!g) break; qs.push(g); }
+      shuffle(qs).forEach(Q); return items; }
     if (c === 't_p34') { setPick(cfg.n || 4).forEach(s => items.push({ type: 'group', set: s, qs: s.qs })); return items; }
     bankPick(c, cfg.n || 15).forEach(Q);
     return items;
@@ -2476,7 +2485,7 @@ buildCache();
 show('home');
 if (!localStorage.getItem(KEY)) save({ noPush: true });
 cloudInit();
-window.__antiscroll = { get state() { return S; }, CLOUD, projections, calcProjections, AUD, startSession, doImport, GEN, bankPick };
+window.__antiscroll = { get state() { return S; }, CLOUD, projections, calcProjections, AUD, startSession, doImport, GEN, bankPick, get ses() { return SES; } };
 })();
 
 </script>
