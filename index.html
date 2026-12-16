@@ -250,6 +250,12 @@ details.sch[open] summary::after{content:"−"}
 .gq{margin-bottom:18px}
 .gq .qtext{font-size:15.5px;margin-bottom:10px}
 .gq .chs .ch{padding:11px 12px;font-size:14.5px}
+.qimg{display:block;max-width:100%;max-height:300px;margin:0 auto 14px;border-radius:12px;background:#fff;padding:6px;object-fit:contain}
+.qimg.photo{padding:0;max-height:340px}
+.chs.imgch{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.imgch .ch{align-items:center;padding:8px;gap:8px}
+.imgch .chimg{max-height:84px}
+.chimg{display:block;max-height:96px;max-width:100%;background:#fff;border-radius:8px;padding:4px;margin:2px 0}
 .blind-h{text-align:center;color:var(--tx2);font-size:14px;margin:6px 0 14px}
 .blind-h b{display:block;color:var(--tx);font-size:18px;margin-bottom:4px}
 .transcript{font-size:13.5px;line-height:1.55;color:var(--tx2);white-space:pre-wrap;margin-top:8px}
@@ -1022,12 +1028,16 @@ const CATS = {
   tm_log: { n: 'Logique', s: 'Logique', ex: 'tm', d: 'Suites · alphanumérique', gen: true },
   t_p5: { n: 'Part 5 · Phrases', s: 'P5', ex: 'toeic', sec: 'R', target: 20, budget: 30 },
   t_p7: { n: 'Part 7 · Textes', s: 'P7', ex: 'toeic', sec: 'R', target: 60, budget: 90 },
+  t_p1: { n: 'Part 1 · Photos', s: 'P1', ex: 'toeic', sec: 'L', listen: true },
   t_p2: { n: 'Part 2 · Q/R', s: 'P2', ex: 'toeic', sec: 'L', listen: true },
   t_p34: { n: 'Part 3-4 · Dialogues', s: 'P3-4', ex: 'toeic', sec: 'L', listen: true }
 };
 const TM_CATS = ['tm_comp', 'tm_calc', 'tm_rais', 'tm_cm', 'tm_expr', 'tm_log'];
 const isTM = c => CATS[c] && CATS[c].ex === 'tm';
 const nChoices = c => isTM(c) ? 5 : c === 't_p2' ? 3 : 4;
+const isAudioQ = c => c === 't_p2' || c === 't_p1';   // réponses lues à l'oral, masquées à l'écran
+const qLabels = q => isAudioQ(q.cat) ? (q.script ? q.script.choices : new Array(nChoices(q.cat)).fill('')) : q.choices;
+const audioQText = q => q.cat === 't_p1' ? 'Photo — choisis la phrase qui la décrit' : (q.script ? q.script.question : 'Question audio');
 const TM_TARGET = 60000, TM_BUDGET = 80000; // 60 s = rythme cible ; 80 s = budget réel (20 min / 15)
 
 /* --------------------------------- État ---------------------------------- */
@@ -1063,7 +1073,7 @@ function normTraps(t, n) {
   return a;
 }
 function normQ(q) {
-  const n = q.cat === 't_p2' ? 3 : q.choices.length;
+  const n = isAudioQ(q.cat) ? nChoices(q.cat) : q.choices.length;
   const o = Object.assign({}, q, { traps: normTraps(q.traps, n) });
   o.traps[o.answer] = null;
   return o;
@@ -1079,8 +1089,8 @@ function buildCache() {
   BANK.sets.forEach(s => sets.push(normSet(s, 'bank')));
   const seen = new Set(qs.map(q => q.id).concat(sets.map(x => x.id)));
   const add = e => { if (!e || seen.has(e.id)) return; seen.add(e.id); if (e.kind === 'set') sets.push(normSet(e, 'import')); else qs.push(Object.assign(normQ(e), { src: 'import' })); };
+  S.imported.forEach(add);   // version locale prioritaire (mise à jour pas encore publiée)
   if (CLOUD.sharedCache) CLOUD.sharedCache.items.forEach(e => { try { add(e); } catch (x) {} });   // annales partagées par l'admin
-  S.imported.forEach(add);
   CACHE = { qs, sets };
 }
 function normSet(s, src) {
@@ -1338,7 +1348,7 @@ function calcProjections() {
   }
   const part = c => { const p = catPerf(c); return p ? { p: CATS[c].listen ? p.acc : p.p, n: p.n } : null; };
   const comb = (a, wa, b, wb) => a && b ? (a.p * wa + b.p * wb) / (wa + wb) : a ? a.p : b ? b.p : null;
-  const R = comb(part('t_p5'), 46, part('t_p7'), 54), Lq = comb(part('t_p2'), 25, part('t_p34'), 69);
+  const R = comb(part('t_p5'), 46, part('t_p7'), 54), Lq = (() => { const ps = [[part('t_p1'), 6], [part('t_p2'), 25], [part('t_p34'), 69]].filter(x => x[0]); return ps.length ? ps.reduce((a, x) => a + x[0].p * x[1], 0) / ps.reduce((a, x) => a + x[1], 0) : null; })();
   let toeic = null;
   if (R != null || Lq != null) {
     const sR = clamp(5 + 490 * (R != null ? R : SC.BASE), 5, 495), sL = clamp(5 + 490 * (Lq != null ? Lq : SC.BASE), 5, 495);
@@ -1519,6 +1529,7 @@ function renderTrain() {
     </div>
     <h2>TOEIC Listening</h2>
     <div class="sub-grid">
+      ${card('sprint:t_p1', 't_p1', 'Part 1 · photos')}
       ${card('sprint:t_p2', 't_p2', 'Part 2 · mode aveugle')}
       ${card('sprint:t_p34', 't_p34', 'Part 3-4 · mode chasseur')}
     </div>
@@ -1557,7 +1568,7 @@ function renderCarnet() {
       ${list.map(e => `<div class="card err">
         <div style="flex:1;min-width:0">
           <div class="row" style="margin-bottom:5px"><span class="tag ${isTM(e.cat) ? 'tm' : 'to'}">${CATS[e.cat].s}</span><span class="dim" style="font-size:11.5px">${e.fails} erreur${e.fails > 1 ? 's' : ''}</span></div>
-          <div class="t">${esc(e.cat === 't_p2' ? (e.q.script ? e.q.script.question : 'Question audio') : e.q.text)}</div>
+          <div class="t">${esc(isAudioQ(e.cat) ? audioQText(e.q) : e.q.text)}</div>
           <div class="trap">⚠ ${esc(e.trap)}</div>
           <div class="gauge"><i class="${e.streak >= 1 ? 'on' : ''}"></i><i></i><span class="dim" style="font-size:11px;margin-left:6px">maîtrise ${e.streak}/2</span></div>
         </div>
@@ -1597,8 +1608,8 @@ function lineChart(pts, color, maxScale, label) {
 function matrixRows() {
   const rows = TM_CATS.map(c => ({ key: c, name: CATS[c].n, ex: 'tm', perf: catPerf(c) }));
   rows.push({ key: 'R', name: 'TOEIC Reading', sub: 'P5 + P7', ex: 'toeic', perf: catPerf(['t_p5', 't_p7']) });
-  const L = catPerf(['t_p2', 't_p34']); if (L) { L.p = L.acc; L.ratio = null; }
-  rows.push({ key: 'L', name: 'TOEIC Listening', sub: 'P2 + P3-4', ex: 'toeic', perf: L });
+  const L = catPerf(['t_p1', 't_p2', 't_p34']); if (L) { L.p = L.acc; L.ratio = null; }
+  rows.push({ key: 'L', name: 'TOEIC Listening', sub: 'P1 + P2 + P3-4', ex: 'toeic', perf: L });
   const ranked = rows.filter(r => r.perf && r.perf.n >= 5).sort((a, b) => (1 - b.perf.p) - (1 - a.perf.p)).slice(0, 2);
   ranked.forEach(r => { r.prio = true; });
   return rows;
@@ -1697,6 +1708,22 @@ function parseAns(a) {
   if (typeof a === 'string') { const s = a.trim().toUpperCase(); if (/^[A-E]$/.test(s)) return s.charCodeAt(0) - 65; if (/^\d+$/.test(s)) return +s; }
   return -1;
 }
+// Images (figures, photos) : data URI uniquement, 600 Ko max chacune.
+function normImg(x, name) {
+  if (x == null || x === '') return null;
+  if (typeof x !== 'string' || !/^data:image\/(png|jpeg|webp|gif|svg\+xml);base64,/.test(x)) throw new Error(`"${name}" doit être une image data:image/…;base64`);
+  if (x.length > 800000) throw new Error(`"${name}" trop lourde (600 Ko max)`);
+  return x;
+}
+function normImgs(o, n) {
+  const out = {};
+  const img = normImg(o.image, 'image'); if (img) out.image = img;
+  if (o.choiceImages != null) {
+    if (!Array.isArray(o.choiceImages) || o.choiceImages.length !== n) throw new Error(`"choiceImages" doit contenir ${n} images`);
+    out.choiceImages = o.choiceImages.map((x, i) => normImg(x, 'choiceImages[' + i + ']'));
+  }
+  return out;
+}
 // Séries doubles importées : { v: [...], h: [...], vi, hi } avec « ? » à l'intersection.
 function normCross(x) {
   if (!x || !Array.isArray(x.v) || !Array.isArray(x.h)) return {};
@@ -1707,11 +1734,12 @@ function normCross(x) {
 function vQ(o, cat, id, extra) {
   const n = nChoices(cat);
   if (typeof o.text !== 'string' || !o.text.trim()) throw new Error('champ "text" manquant');
+  if (Array.isArray(o.choiceImages) && !Array.isArray(o.choices)) o = Object.assign({}, o, { choices: new Array(n).fill('') });
   if (!Array.isArray(o.choices) || o.choices.length !== n) throw new Error(`"choices" doit contenir ${n} éléments`);
   if (o.choices.some(c => typeof c !== 'string' && typeof c !== 'number')) throw new Error('"choices" doit contenir des textes');
   const ans = parseAns(o.answer);
   if (ans < 0 || ans >= n) throw new Error('"answer" invalide (lettre ou index)');
-  return Object.assign({ id, cat, text: o.text.trim(), choices: o.choices.map(String), answer: ans, explain: o.explain ? String(o.explain) : '', trap: o.trap ? String(o.trap) : '', traps: normTraps(o.traps, n) }, normCross(o.cross), extra || {});
+  return Object.assign({ id, cat, text: o.text.trim(), choices: o.choices.map(String), answer: ans, explain: o.explain ? String(o.explain) : '', trap: o.trap ? String(o.trap) : '', traps: normTraps(o.traps, n) }, normCross(o.cross), normImgs(o, n), extra || {});
 }
 function normalizeImport(it) {
   if (!it || typeof it !== 'object') throw new Error('élément non objet');
@@ -1732,6 +1760,15 @@ function normalizeImport(it) {
     if (typeof it.passage !== 'string' || !it.passage.trim()) throw new Error('"passage" manquant');
     return it.questions.map((q, i) => { try { return vQ(q, cat, q.id ? String(q.id) : id + '_' + (i + 1), { pid: id, passage: it.passage, ptitle: it.title ? String(it.title) : 'Texte' }); } catch (e) { throw new Error('question ' + (i + 1) + ' : ' + e.message); } });
   }
+  if (cat === 't_p1') {
+    const sc = it.script, img = normImg(it.image, 'image');
+    if (!img) throw new Error('"image" (photo en data:image/…) requis pour la Part 1');
+    const okScript = sc && Array.isArray(sc.choices) && sc.choices.length === 4;
+    if (!okScript && !it.audioFile) throw new Error('"script" {choices[4]} ou "audioFile" requis');
+    const ans = parseAns(it.answer);
+    if (ans < 0 || ans > 3) throw new Error('"answer" invalide (A–D)');
+    return [{ id, cat, image: img, script: okScript ? { choices: sc.choices.map(String) } : null, voices: it.voices || null, audioFile: it.audioFile ? String(it.audioFile) : null, answer: ans, explain: it.explain ? String(it.explain) : '', trap: it.trap ? String(it.trap) : '', traps: normTraps(it.traps, 4) }];
+  }
   if (cat === 't_p2') {
     const sc = it.script;
     const okScript = sc && typeof sc.question === 'string' && Array.isArray(sc.choices) && sc.choices.length === 3;
@@ -1751,19 +1788,23 @@ function doImport(txt) {
   if (!arr) return { fatal: 'Le JSON doit être un tableau [ … ] ou un objet { "questions": [ … ] }.' };
   if (!CACHE) buildCache();
   const ids = new Set(CACHE.qs.map(q => q.id).concat(CACHE.sets.map(s => s.id)));
-  const added = {}, errors = [], newEntries = []; let dup = 0, total = 0;
+  const added = {}, errors = [], newEntries = []; let dup = 0, total = 0, updated = 0;
   arr.forEach((it, i) => {
     let entries;
     try { entries = normalizeImport(it); } catch (e) { errors.push(`#${i + 1}${it && it.id ? ' (' + it.id + ')' : ''} : ${e.message}`); return; }
     entries.forEach(e => {
-      if (ids.has(e.id)) { dup++; return; }
+      if (ids.has(e.id)) {
+        // "update": true remplace une annale déjà importée (ex. ajout d'une figure).
+        if (!(it && it.update === true)) { dup++; return; }
+        S.imported = S.imported.filter(x => x.id !== e.id); updated++;
+      }
       ids.add(e.id); S.imported.push(e); newEntries.push(e);
       const n = e.kind === 'set' ? e.questions.length : 1;
       added[e.cat] = (added[e.cat] || 0) + n; total += n;
     });
   });
   if (total) { CACHE = null; unlock('import'); save(); }
-  return { added, errors, dup, total, entries: newEntries };
+  return { added, errors, dup, total, updated, entries: newEntries };
 }
 function download(name, text) {
   const blob = new Blob([text], { type: 'application/json' });
@@ -1816,6 +1857,7 @@ function renderMore() {
     const r = doImport(txt);
     if (r.fatal) { res.innerHTML = `<div class="e">${esc(r.fatal)}</div>`; SFX.err(); return; }
     res.innerHTML = `<b style="color:${r.total ? 'var(--ok)' : 'var(--tx)'}">${r.total} question${r.total > 1 ? 's' : ''} ajoutée${r.total > 1 ? 's' : ''}</b>${r.total ? ' : ' + Object.keys(r.added).map(c => `${esc(CATS[c].n)} ${r.added[c]}`).join(' · ') : ''}` +
+      (r.updated ? `<div class="dim">dont ${r.updated} élément${r.updated > 1 ? 's' : ''} mis à jour</div>` : '') +
       (r.dup ? `<div class="dim">${r.dup} doublon${r.dup > 1 ? 's' : ''} ignoré${r.dup > 1 ? 's' : ''} (id déjà présent)</div>` : '') +
       (r.errors.length ? `<div class="e">${r.errors.length} rejet${r.errors.length > 1 ? 's' : ''} :<br>${r.errors.slice(0, 12).map(esc).join('<br>')}${r.errors.length > 12 ? '<br>…' : ''}</div>` : '');
     if (r.total) {
@@ -1935,10 +1977,9 @@ function tick() {
 
 /* ---------- Rendu d'un écran ---------- */
 function choiceBtns(q, gi, blind) {
-  const n = q.cat === 't_p2' ? 3 : q.choices.length;
-  const labels = q.cat === 't_p2' ? (q.script ? q.script.choices : ['', '', '']) : q.choices;
-  let h = `<div class="chs ${blind ? 'blind' : ''}" data-g="${gi}">`;
-  for (let i = 0; i < n; i++) h += `<button class="ch" data-i="${i}"><span class="L">${LET[i]}</span><span class="tx">${esc(labels[i])}</span></button>`;
+  const labels = qLabels(q), n = labels.length, imgs = q.choiceImages;
+  let h = `<div class="chs ${blind ? 'blind' : ''}${imgs ? ' imgch' : ''}" data-g="${gi}">`;
+  for (let i = 0; i < n; i++) h += `<button class="ch" data-i="${i}"><span class="L">${LET[i]}</span><span class="tx">${imgs && imgs[i] ? `<img class="chimg" src="${imgs[i]}" alt="Réponse ${LET[i]}">` : ''}${esc(labels[i])}</span></button>`;
   return h + '</div>';
 }
 function listenerBox() {
@@ -1951,6 +1992,7 @@ function linesFor(it) {
   if (it.type === 'group') return (it.set.script || []).map(l => ({ role: ['M', 'W', 'M2', 'W2'].includes(l.s) ? l.s : 'N', text: l.t }));
   const q = it.q;
   if (!q.script) return [];
+  if (q.cat === 't_p1') return q.script.choices.map((c, i) => ({ role: 'A', text: LET[i] + '. ' + c, pause: 600 }));
   // Part 2 : 700 ms entre la question et (A), 500 ms entre les choix.
   return [{ role: 'Q', text: q.script.question, pause: 700 }].concat(q.script.choices.map((c, i) => ({ role: 'A', text: LET[i] + '. ' + c, pause: 500 })));
 }
@@ -1980,21 +2022,26 @@ function renderItem() {
     h += `<div class="qmeta"><span class="tag to">${set.part === 4 ? 'Part 4' : 'Part 3'}</span><span class="dim" style="font-size:12px">${it.qs.length} question${it.qs.length > 1 ? 's' : ''} · mode chasseur</span><span class="combo" id="combo"></span></div>`;
     h += `<div class="cd" id="cdBox"><span class="n" id="cdN">8</span><span class="t"><b style="color:var(--tx)">Lis les questions.</b><br>L’audio démarre automatiquement.</span></div>`;
     h += listenerBox();
-    it.qs.forEach((q, gi) => { h += `<div class="gq"><div class="qtext">${gi + 1}. ${esc(q.text)}</div>${choiceBtns(q, gi, false)}</div>`; });
+    it.qs.forEach((q, gi) => { h += `<div class="gq"><div class="qtext">${gi + 1}. ${esc(q.text)}</div>${q.image ? `<img class="qimg" src="${q.image}" alt="Graphique">` : ''}${choiceBtns(q, gi, false)}</div>`; });
     h += `<div id="fbArea"></div>`;
   } else {
-    const q = it.q, c = q.cat, blind = c === 't_p2';
+    const q = it.q, c = q.cat, blind = isAudioQ(c);
     h += `<div class="qmeta"><span class="tag ${isTM(c) ? 'tm' : 'to'}">${esc(CATS[c].s)}</span>${q.src === 'import' ? '<span class="tag">annale</span>' : ''}${SES.cfg.mode === 'carnet' && S.errors[q.id] ? `<span class="tag ko">maîtrise ${S.errors[q.id].streak}/2</span>` : ''}<span class="combo" id="combo"></span></div>`;
     if (q.passage) {
       const prev = SES.idx > 0 && SES.items[SES.idx - 1].q && SES.items[SES.idx - 1].q.pid === q.pid;
       h += `<details class="passage" ${prev ? '' : 'open'}><summary>${esc(q.ptitle || 'Texte')}</summary><div class="ptxt">${esc(q.passage)}</div></details>`;
     }
-    if (blind) {
+    if (blind && c === 't_p1') {
+      if (q.image) h += `<img class="qimg photo" src="${q.image}" alt="Photo">`;
+      h += listenerBox();
+      h += `<div class="blind-h"><b>Question ${SES.qn + 1}</b>Regarde la photo : quatre phrases vont être lues, une seule la décrit.</div>`;
+    } else if (blind) {
       h += listenerBox();
       h += `<div class="blind-h"><b>Question ${SES.qn + 1}</b>Ni la question ni les réponses ne sont affichées : concentre-toi sur les 2-3 premiers mots.</div>`;
     } else {
       if (q.cross) h += `<div class="qtext">${esc(q.text.split('\n')[0])}</div>` + crossGrid(q.cross);
       else h += `<div class="qtext">${esc(q.text)}</div>`;
+      if (q.image) h += `<img class="qimg" src="${q.image}" alt="Figure">`;
     }
     h += choiceBtns(q, 0, blind);
     if (isTM(c)) h += `<div class="tools"><button class="tool" id="padBtn">✎ Brouillon</button><span class="dim" style="font-size:11.5px;margin-left:auto">+4 bonne · 0 erreur/vide</span></div><div id="padBox"></div>`;
@@ -2022,7 +2069,7 @@ function renderItem() {
   if (it.type === 'group') {
     SES.cd = Date.now() + 8000;
     $('#lisPlay').addEventListener('click', () => { if (SES.cd) { toast('⏱️', 'Lis d’abord les questions', 'L’audio démarre à la fin du compte à rebours.'); return; } playAudio(false); });
-  } else if (it.q.cat === 't_p2') {
+  } else if (isAudioQ(it.q.cat)) {
     $('#lisPlay').addEventListener('click', () => playAudio(false));
     setTimeout(() => { if (SES && curItem() === it && !SES.played && !SES.playing) playAudio(true); }, 450);
   }
@@ -2130,7 +2177,7 @@ function validate() {
     const box = $(`.chs[data-g="${k}"]`, sBody);
     $$('.ch', box).forEach(b => { const i = +b.dataset.i; b.classList.remove('sel'); b.disabled = true; if (i === q.answer) b.classList.add('ok'); else if (i === sels[k]) b.classList.add('ko'); else b.classList.add('fade'); });
   });
-  if (it.type === 'q' && it.q.cat === 't_p2' && it.q.script) { const bx = $('.chs', sBody); bx.classList.remove('blind'); }
+  if (it.type === 'q' && isAudioQ(it.q.cat) && it.q.script) { const bx = $('.chs', sBody); bx.classList.remove('blind'); }
   let fb = '';
   qs.forEach((q, k) => {
     const ok = sels[k] === q.answer, o = outs[k];
@@ -2243,8 +2290,8 @@ function renderEnd(reason, o) {
   h += `<h2>Correction détaillée ${errs ? `· ${errs} erreur${errs > 1 ? 's' : ''}` : '· sans faute'}</h2>`;
   r.forEach((x, i) => {
     const q = x.q, ch = x.ch;
-    const qTxt = q.cat === 't_p2' ? (q.script ? 'Q : ' + q.script.question : 'Question audio') : q.text;
-    const labels = q.cat === 't_p2' ? (q.script ? q.script.choices : ['', '', '']) : q.choices;
+    const qTxt = q.cat === 't_p2' ? (q.script ? 'Q : ' + q.script.question : 'Question audio') : q.cat === 't_p1' ? audioQText(q) : q.text;
+    const labels = qLabels(q).map((l, k) => l || (q.choiceImages && q.choiceImages[k] ? '(image)' : ''));
     const yours = ch >= 0 ? `${LET[ch]}. ${labels[ch]}` : 'Non répondu';
     h += `<div class="corr ${x.ok ? 'ok' : 'ko'}"><div class="row"><span class="tag ${isTM(q.cat) ? 'tm' : 'to'}">${esc(CATS[q.cat].s)}</span><span class="dim" style="font-size:12px">Q${i + 1}${x.t != null ? ' · ' + secs(x.t) : ''}</span><span class="sp"></span>${x.ok ? '<span class="tag ok">+' + (isTM(q.cat) ? 4 : 1) + '</span>' : '<span class="tag ko">0</span>'}</div>
       <div class="q">${esc(qTxt.length > 420 ? qTxt.slice(0, 420) + '…' : qTxt)}</div>
@@ -2368,7 +2415,11 @@ async function pushNow() {
   if (!CLOUD.user || !CLOUD.fb || !CLOUD.ready) return;
   clearTimeout(pushTimer);
   const { fs, db } = CLOUD.fb, uid = CLOUD.user.uid, t = S.updatedAt || Date.now();
-  await fs.setDoc(fs.doc(db, 'users', uid), { data: JSON.stringify(S), updatedAt: t });
+  // Les annales publiées vivent dans « questions » : inutile (et trop lourd, 1 Mo max) de les recopier dans la progression.
+  const shared = new Set(CLOUD.sharedCache ? CLOUD.sharedCache.items.map(e => e.id) : []);
+  let data = JSON.stringify(Object.assign({}, S, { imported: S.imported.filter(e => !shared.has(e.id)) }));
+  if (data.length > 900000) data = JSON.stringify(Object.assign({}, S, { imported: [] }));
+  await fs.setDoc(fs.doc(db, 'users', uid), { data, updatedAt: t });
   const P = projections(), lv = level(S.xp);
   const name = (S.profileName || CLOUD.user.name || CLOUD.user.email.split('@')[0] || 'Anonyme').slice(0, 24);
   await fs.setDoc(fs.doc(db, 'leaderboard', uid), {
@@ -2393,12 +2444,18 @@ async function loadShared() {
 async function publishEntries(entries) {
   if (!CLOUD.isAdmin || !entries.length) return 0;
   const { fs, db } = CLOUD.fb;
-  for (let i = 0; i < entries.length; i += 400) {
-    const b = fs.writeBatch(db);
-    entries.slice(i, i + 400).forEach(e => b.set(fs.doc(db, 'questions', e.id), { data: JSON.stringify(e), cat: e.cat, kind: e.kind || 'q', createdAt: Date.now() }));
-    await b.commit();
+  // Lots de 400 écritures ou ~4 Mo maximum (les images alourdissent les documents).
+  let b = fs.writeBatch(db), n = 0, size = 0;
+  for (const e of entries) {
+    const data = JSON.stringify(e);
+    if (n && (n >= 400 || size + data.length > 4e6)) { await b.commit(); b = fs.writeBatch(db); n = 0; size = 0; }
+    b.set(fs.doc(db, 'questions', e.id), { data, cat: e.cat, kind: e.kind || 'q', createdAt: Date.now() }); n++; size += data.length;
   }
+  if (n) await b.commit();
   await loadShared();
+  // Une fois publiées, les annales ne restent que dans le cache partagé (évite de saturer le stockage du téléphone).
+  const pub = new Set(entries.map(e => e.id));
+  if (CLOUD.sharedCache && entries.every(e => CLOUD.sharedCache.items.some(x => x.id === e.id))) { S.imported = S.imported.filter(e => !pub.has(e.id)); CACHE = null; save(); }
   return entries.length;
 }
 async function unpublishAll() {
