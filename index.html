@@ -183,8 +183,9 @@ details.sch[open] summary::after{content:"−"}
 .s-timer{font:700 15px/1 var(--mono);min-width:58px;text-align:right}
 .s-timer.low{color:var(--ko)}
 .pace{height:3px;background:transparent;max-width:560px;width:100%;margin:0 auto;padding:0 12px}
-.pace i{display:block;height:3px;border-radius:3px;width:0;background:var(--ok);opacity:.85;transition:background .3s}
-.pace i.warn{background:var(--warn)}.pace i.late{background:var(--ko)}
+.pace i{display:block;height:2px;border-radius:2px;width:0;transition:background .6s,opacity .6s}
+.pace i.warn{background:var(--warn);opacity:.45}.pace i.late{background:var(--ko);opacity:.55}
+.pacelbl{margin-left:auto;font-size:11px;color:var(--tx3,var(--tx2));opacity:.7;font-variant-numeric:tabular-nums;transition:color .4s}.pacelbl.warn{color:var(--warn)}.pacelbl.late{color:var(--ko)}
 .s-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:12px 14px 20px;max-width:560px;width:100%;margin:0 auto}
 .s-foot{padding:10px 14px calc(var(--sab) + 12px);max-width:560px;width:100%;margin:0 auto;display:flex;gap:10px;border-top:1px solid var(--line);background:var(--bg)}
 .s-foot .btn{flex:1;min-height:54px;font-size:16px}
@@ -1045,9 +1046,24 @@ const nChoices = c => isTM(c) ? 5 : c === 't_p2' ? 3 : 4;
 const isAudioQ = c => c === 't_p2' || c === 't_p1';   // réponses lues à l'oral, masquées à l'écran
 const qLabels = q => isAudioQ(q.cat) ? (q.script ? q.script.choices : new Array(nChoices(q.cat)).fill('')) : q.choices;
 const audioQText = q => q.cat === 't_p1' ? 'Photo — choisis la phrase qui la décrit' : (q.script ? q.script.question : 'Question audio');
-const TM_TARGET = 60000, TM_BUDGET = 80000; // 60 s = rythme cible ; 80 s = budget réel (20 min / 15)
+const TM_BUDGET = 80000; // 80 s = budget réel moyen (20 min / 15 questions), sert au chrono des sprints
+// Temps cible / temps max par question (s). Cible = rythme conseillé pour garder du temps pour les questions
+// difficiles ; max = au-delà, répondre (pas de pénalité) et passer.
+const PACE = { tm_comp: [35, 75], tm_calc: [60, 150], tm_cm: [70, 120], tm_rais: [80, 120], tm_expr: [50, 90], tm_log: [50, 120], t_p5: [20, 30], t_p7: [40, 75] };
+const PACE_SLACK = 1.25; // note : pénalité de vitesse seulement si le temps médian dépasse la cible de plus de 25 %
+// first : 1re question d'un texte (le temps de lecture s'y ajoute).
+function qPace(q, first) {
+  const p = PACE[q.cat]; if (!p) return null;
+  let [t, m] = p;
+  if (q.cat === 'tm_log' && (q.image || q.choiceImages)) { t = 70; m = 120; }
+  if (first && q.passage) {
+    if (q.cat === 'tm_comp') { t = 215; m = 300; }              // ~3 min de lecture + 35 s
+    else { const w = q.passage.split(/\s+/).length; t = Math.round(40 + w / 3); m = Math.round(t * 1.5); }   // Part 7 : lecture à ~180 mots/min
+  }
+  return { t: t * 1000, m: m * 1000 };
+}
 
-const BUILD = '20261216-1410';
+const BUILD = '20261216-1445';
 // Détecte une nouvelle version publiée (cache du navigateur/iOS trop collant) et propose de recharger.
 function checkUpdate() {
   if (!/^https?:$/.test(location.protocol) || !navigator.onLine) return;
@@ -1377,7 +1393,7 @@ function catPerf(cats) {
     sw += w; so += w * x.ok;
     if (x.t != null) {
       ts.push(x.t);
-      const tgt = isTM(x.c) ? TM_TARGET : (CATS[x.c].target || 0) * 1000;
+      const tgt = x.tg || (PACE[x.c] ? PACE[x.c][0] * 1000 : 0);
       if (tgt) rs.push(x.t / tgt);
     }
   });
@@ -1387,8 +1403,7 @@ function catPerf(cats) {
   const ratio = median(rs);
   let comp = 1;
   if (avgT) {
-    if (cats.every(isTM)) comp = Math.min(1, TM_BUDGET / avgT);
-    else { const b = cats.map(c => CATS[c].budget).filter(Boolean); if (b.length) comp = Math.min(1, (b.reduce((a, x) => a + x, 0) / b.length) * 1000 / avgT); }
+    if (ratio) comp = Math.min(1, PACE_SLACK / ratio);
   }
   return { n, acc, rawAcc, avgT, ratio, comp, p: acc * comp };
 }
@@ -2002,13 +2017,11 @@ function startSession(cfg) {
   SES.timer = setInterval(tick, 200);
   renderItem();
 }
+const mmssS = ms => { const s = Math.round(ms / 1000); return s < 60 ? s + ' s' : Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 function curItem() { return SES.items[SES.idx]; }
 function paceTarget(it) {
   if (it.type === 'group') return null;
-  const c = it.q.cat;
-  if (isTM(c)) return TM_TARGET;
-  if (CATS[c].target) return CATS[c].target * 1000;
-  return null;
+  return SES.pace || null;
 }
 function tick() {
   if (!SES || SES.done) return;
@@ -2021,11 +2034,11 @@ function tick() {
   } else { tEl.textContent = mmss(now - SES.start - SES.paused - (SES.pauseAt ? now - SES.pauseAt : 0)); tEl.classList.remove('low'); }   // chrono figé pendant la lecture de la correction
   const it = curItem(), p = $('#sPace');
   const tgt = it && !SES.answered ? paceTarget(it) : null;
+  // Discret : rien tant que la cible n'est pas atteinte, puis une fine ligne ambre, rouge au-delà du max.
   if (tgt) {
-    const el = now - SES.qStart;
-    p.style.width = Math.min(100, 100 * el / (tgt * 1.5)) + '%';
-    p.className = el >= tgt * 1.5 ? 'late' : el >= tgt ? 'warn' : '';
-  } else if (!SES.answered) p.style.width = '0';
+    const el = now - SES.qStart, st = el >= tgt.m ? 'late' : el >= tgt.t ? 'warn' : '';
+    if (p.className !== st) { p.className = st; p.style.width = st ? '100%' : '0'; const pl = $('#paceLbl'); if (pl) pl.className = 'pacelbl ' + st; }
+  } else if (!SES.answered) { p.style.width = '0'; p.className = ''; }
   if (SES.cd) {
     const left = Math.ceil((SES.cd - now) / 1000);
     const n = $('#cdN');
@@ -2068,7 +2081,7 @@ function crossGrid(x) {
 function renderItem() {
   const it = curItem();
   if (SES.pauseAt) { SES.paused += Date.now() - SES.pauseAt; SES.pauseAt = null; }
-  SES.qStart = Date.now(); SES.answered = false; SES.sel = it.type === 'group' ? new Array(it.qs.length).fill(-1) : -1;
+  SES.qStart = Date.now(); SES.pace = null; SES.answered = false; SES.sel = it.type === 'group' ? new Array(it.qs.length).fill(-1) : -1;
   SES.played = false; SES.playing = false; SES.cd = null;
   AUD.stop();
   const cnt = it.type === 'group' ? it.qs.length : 1;
@@ -2078,16 +2091,17 @@ function renderItem() {
   let h = '';
   if (it.type === 'group') {
     const set = it.set;
-    h += `<div class="qmeta"><span class="tag to">${set.part === 4 ? 'Part 4' : 'Part 3'}</span><span class="dim" style="font-size:12px">${it.qs.length} question${it.qs.length > 1 ? 's' : ''} · mode chasseur</span><span class="combo" id="combo"></span></div>`;
+    h += `<div class="qmeta"><span class="tag to">${set.part === 4 ? 'Part 4' : 'Part 3'}</span><span class="dim" style="font-size:12px">${it.qs.length} question${it.qs.length > 1 ? 's' : ''} · mode chasseur</span></div>`;
     h += `<div class="cd" id="cdBox"><span class="n" id="cdN">8</span><span class="t"><b style="color:var(--tx)">Lis les questions.</b><br>L’audio démarre automatiquement.</span></div>`;
     h += listenerBox();
     it.qs.forEach((q, gi) => { h += `<div class="gq"><div class="qtext">${gi + 1}. ${rich(q.text)}</div>${q.image ? `<img class="qimg" src="${q.image}" alt="Graphique">` : ''}${choiceBtns(q, gi, false)}</div>`; });
     h += `<div id="fbArea"></div>`;
   } else {
     const q = it.q, c = q.cat, blind = isAudioQ(c);
-    h += `<div class="qmeta"><span class="tag ${isTM(c) ? 'tm' : 'to'}">${esc(CATS[c].s)}</span>${q.src === 'import' ? '<span class="tag">annale</span>' : ''}${SES.cfg.mode === 'carnet' && S.errors[q.id] ? `<span class="tag ko">maîtrise ${S.errors[q.id].streak}/2</span>` : ''}<span class="combo" id="combo"></span></div>`;
+    const prev = !!q.passage && SES.idx > 0 && SES.items[SES.idx - 1].q && SES.items[SES.idx - 1].q.pid === q.pid;
+    SES.pace = qPace(q, !prev);
+    h += `<div class="qmeta"><span class="tag ${isTM(c) ? 'tm' : 'to'}">${esc(CATS[c].s)}</span>${q.src === 'import' ? '<span class="tag">annale</span>' : ''}${SES.cfg.mode === 'carnet' && S.errors[q.id] ? `<span class="tag ko">maîtrise ${S.errors[q.id].streak}/2</span>` : ''}${SES.pace ? `<span class="pacelbl" id="paceLbl">cible ${mmssS(SES.pace.t)} · max ${mmssS(SES.pace.m)}</span>` : ''}</div>`;
     if (q.passage) {
-      const prev = SES.idx > 0 && SES.items[SES.idx - 1].q && SES.items[SES.idx - 1].q.pid === q.pid;
       h += `<details class="passage" ${prev ? '' : 'open'}><summary>${esc(q.ptitle || 'Texte')}</summary><div class="ptxt">${esc(q.passage)}</div></details>`;
     }
     if (blind && c === 't_p1') {
@@ -2108,7 +2122,6 @@ function renderItem() {
     h += `<div id="fbArea"></div>`;
   }
   sBody.innerHTML = h; sBody.scrollTop = 0;
-  updCombo(false);
   // Pied
   sFoot.innerHTML = `<button class="btn pri" id="valBtn" disabled>Valider</button>`;
   $('#valBtn').addEventListener('click', validate);
@@ -2214,17 +2227,15 @@ function validate() {
     const ch = sels[k], ok = ch === q.answer;
     if (!ok) allOk = false;
     const listen = CATS[q.cat].listen;
-    SES.results.push({ q, ch, ok, t: listen ? null : dt / qs.length, set: it.type === 'group' ? it.set : null });
+    SES.results.push({ q, ch, ok, t: listen ? null : dt / qs.length, tg: !listen && SES.pace ? SES.pace.t : null, set: it.type === 'group' ? it.set : null });
     if (ok) { SES.combo++; SES.maxCombo = Math.max(SES.maxCombo, SES.combo); gained += 10 + Math.min(SES.combo - 1, 5) * 2; outs.push(errHit(q)); }
     else { SES.combo = 0; gained += 2; errAdd(q, ch, it.type === 'group' ? it.set : null); outs.push(null); }
     if (q.src === 'bank' || q.src === 'import') S.seen[q.setId || q.id] = Date.now();
   });
   SES.xp += gained; SES.qn += qs.length;
-  if (allOk) SFX.ok(SES.combo); else SFX.err();
-  flash(allOk ? 'ok' : 'ko');
-  updCombo(allOk);
   $('#sPace').style.width = '0';
   const last = SES.idx >= SES.items.length - 1;
+  if (!SES.sprint) { if (allOk) SFX.ok(1); else SFX.err(); flash(allOk ? 'ok' : 'ko'); }   // sprint = conditions d'examen : aucun indice
   if (SES.sprint) {
     $$('.ch', sBody).forEach(b => { b.disabled = true; });
     setTimeout(() => next(), 260);
@@ -2286,7 +2297,7 @@ function finish(reason) {
   const now = Date.now();
   r.forEach(x => {
     const c = x.q.cat, arr = S.recent[c] || (S.recent[c] = []);
-    arr.push({ ok: x.ok ? 1 : 0, t: x.t == null ? null : Math.round(x.t), d: now });
+    arr.push({ ok: x.ok ? 1 : 0, t: x.t == null ? null : Math.round(x.t), tg: x.tg || undefined, d: now });
     if (arr.length > 60) arr.splice(0, arr.length - 60);
     const T = S.totals[c] || (S.totals[c] = { n: 0, ok: 0 }); T.n++; if (x.ok) T.ok++;
   });
