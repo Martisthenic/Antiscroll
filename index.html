@@ -256,6 +256,8 @@ details.sch[open] summary::after{content:"−"}
 .imgch .ch{align-items:center;padding:8px;gap:8px}
 .imgch .chimg{max-height:84px}
 .chimg{display:block;max-height:96px;max-width:100%;background:#fff;border-radius:8px;padding:4px;margin:2px 0}
+.updbar{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 84px);z-index:99;background:#7C6CFF;color:#fff;border-radius:14px;padding:12px 14px;font-weight:700;display:flex;align-items:center;justify-content:space-between;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.updbar button{background:#fff;color:#3b2fd1;border-radius:10px;padding:8px 12px;font-weight:800}
 .blind-h{text-align:center;color:var(--tx2);font-size:14px;margin:6px 0 14px}
 .blind-h b{display:block;color:var(--tx);font-size:18px;margin-bottom:4px}
 .transcript{font-size:13.5px;line-height:1.55;color:var(--tx2);white-space:pre-wrap;margin-top:8px}
@@ -1040,6 +1042,20 @@ const qLabels = q => isAudioQ(q.cat) ? (q.script ? q.script.choices : new Array(
 const audioQText = q => q.cat === 't_p1' ? 'Photo — choisis la phrase qui la décrit' : (q.script ? q.script.question : 'Question audio');
 const TM_TARGET = 60000, TM_BUDGET = 80000; // 60 s = rythme cible ; 80 s = budget réel (20 min / 15)
 
+const BUILD = '20261216-1223';
+// Détecte une nouvelle version publiée (cache du navigateur/iOS trop collant) et propose de recharger.
+function checkUpdate() {
+  if (!/^https?:$/.test(location.protocol) || !navigator.onLine) return;
+  fetch('./index.html?v=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
+    const m = t.match(/const BUILD = '(\d{8}-\d{4})'/);
+    if (m && m[1] !== BUILD && m[1] > BUILD) {
+      const bar = document.createElement('div');
+      bar.className = 'updbar'; bar.innerHTML = 'Nouvelle version disponible <button>Mettre à jour</button>';
+      bar.querySelector('button').onclick = () => { if (window.caches) caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))).finally(() => location.reload()); else location.reload(); };
+      document.body.appendChild(bar);
+    }
+  }).catch(() => {});
+}
 /* --------------------------------- État ---------------------------------- */
 const KEY = 'antiscroll.v1';
 const DEF = () => ({ v: 1, created: Date.now(), disp: {}, settings: { mute: false, rate: 1 }, sessions: [], recent: {}, totals: {}, errors: {}, imported: [], seen: {}, streak: { count: 0, last: null, best: 0 }, antiScroll: 0, xp: 0, milestones: {}, history: [], eliminated: 0 });
@@ -1846,7 +1862,7 @@ function renderMore() {
     <div class="card"><p class="muted" style="font-size:13px;margin:0">${standalone ? '✓ L’app tourne en mode écran d’accueil.' : 'iPhone : ouvre la page dans Safari → bouton Partager → « Sur l’écran d’accueil ». Android : menu ⋮ → « Installer l’application ».'} Héberge <code>index.html</code> (et un dossier <code>audio/</code> facultatif) sur un serveur HTTPS (GitHub Pages, Netlify…).</p></div>
     <h2>Zone sensible</h2>
     <div class="card"><button class="btn danger full" id="resetBtn">Réinitialiser toutes les données</button></div>
-    <p class="dim" style="text-align:center;font-size:11px;margin:16px 0 0">Antiscroll · banque : ${CACHE.qs.length} questions + ${allSets().length} audios · générateurs ∞</p>`;
+    <p class="dim" style="text-align:center;font-size:11px;margin:16px 0 0">Antiscroll · version ${BUILD} · banque : ${CACHE.qs.length} questions + ${allSets().length} audios · générateurs ∞</p>`;
   if (CLOUD.isAdmin) {
     const pl = $('#pubLocal'); if (pl) pl.addEventListener('click', () => { pl.disabled = true; publishEntries(S.imported.filter(e => !sharedIds.has(e.id))).then(n => { toast('📤', n + ' élément(s) publiés pour le groupe'); renderMore(); }).catch(e => { toast('⚠️', 'Publication impossible', authMsg(e)); renderMore(); }); });
     const up = $('#unpub'); if (up) up.addEventListener('click', () => { if (!confirm('Retirer toutes les annales partagées du groupe ? (tes imports locaux restent)')) return; up.disabled = true; unpublishAll().then(n => { toast('🗑', n + ' élément(s) dépubliés'); renderMore(); }).catch(e => { toast('⚠️', 'Échec', authMsg(e)); renderMore(); }); });
@@ -2322,6 +2338,7 @@ function renderEnd(reason, o) {
     const manifest = { name: 'Antiscroll · TAGE MAGE & TOEIC', short_name: 'Antiscroll', start_url: base, scope: base.replace(/[^/]*$/, ''), display: 'standalone', orientation: 'portrait', background_color: '#0A0B0E', theme_color: '#0A0B0E', icons: [{ src: png, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }] };
     add('manifest', 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(manifest)));
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+    checkUpdate();
   } catch (e) { /* non bloquant */ }
 })();
 
