@@ -1100,7 +1100,9 @@ function bankPick(cat, n) {
     const seenG = k => Math.min.apply(null, g[k].map(q => S.seen[q.id] || 0));
     const keys = shuffle(Object.keys(g)).sort((a, b) => seenG(a) - seenG(b));
     const out = [];
-    for (const k of keys) { if (out.length >= n) break; out.push.apply(out, g[k].slice(0, n - out.length)); }
+    // textes entiers uniquement : on ajoute un texte seulement s'il tient dans la séance
+    for (const k of keys) { if (out.length >= n) break; if (out.length + g[k].length <= n) out.push.apply(out, g[k]); }
+    if (!out.length) { const k = keys.slice().sort((a, b) => g[a].length - g[b].length)[0]; out.push.apply(out, g[k]); }
     return out;
   }
   return shuffle(pool).sort((a, b) => (S.seen[a.id] || 0) - (S.seen[b.id] || 0)).slice(0, n);
@@ -2474,7 +2476,7 @@ buildCache();
 show('home');
 if (!localStorage.getItem(KEY)) save({ noPush: true });
 cloudInit();
-window.__antiscroll = { get state() { return S; }, CLOUD, projections, calcProjections, AUD, startSession, doImport, GEN };
+window.__antiscroll = { get state() { return S; }, CLOUD, projections, calcProjections, AUD, startSession, doImport, GEN, bankPick };
 })();
 
 </script>
