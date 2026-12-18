@@ -1065,7 +1065,7 @@ function qPace(q, first) {
   return { t: t * 1000, m: m * 1000 };
 }
 
-const BUILD = '20261218-1546';
+const BUILD = '20261218-1548';
 // Détecte une nouvelle version publiée (cache du navigateur/iOS trop collant) et propose de recharger.
 function checkUpdate() {
   if (!/^https?:$/.test(location.protocol) || !navigator.onLine) return;
@@ -1173,22 +1173,17 @@ const allQ = cat => { if (!CACHE) buildCache(); return CACHE.qs.filter(q => q.ca
 const allSets = () => { if (!CACHE) buildCache(); return CACHE.sets; };
 const availCount = cat => cat === 't_p34' ? allSets().reduce((a, s) => a + s.qs.length, 0) : allQ(cat).length;
 
-// Révision espacée : une question déjà vue ne revient que si elle est dans le carnet d'erreurs
-// et que le délai est passé (3 jours après une erreur, 7 jours après une 1re bonne réponse de rattrapage).
-// Ordre : révisions dues (max 40 % de la séance) → jamais vues → le reste, du plus ancien au plus récent (si le stock est épuisé).
-const REV_GAP = [3, 7].map(d => d * 864e5);
-function isDue(id) { const e = S.errors[id]; return !!e && Date.now() - (e.last || 0) >= REV_GAP[Math.min(e.streak || 0, 1)]; }
-function rankUnits(units, n) {   // units : [{ items, ids, seenKey }]
+// Sélection : jamais vues d'abord. Quand le stock est épuisé, seules les questions ratées (carnet d'erreurs)
+// reviennent, de la plus ancienne erreur à la plus récente. Les questions réussies ne reviennent qu'en tout dernier recours.
+function rankUnits(units) {   // units : [{ items, ids, seenKeys }]
   const sc = u => {
-    if (u.ids.some(isDue)) return [0, 0];
     const t = u.seenKeys.map(k => S.seen[k] || 0);
-    if (t.some(x => !x)) return [1, 0];
+    if (t.some(x => !x)) return [0, 0];
+    const err = u.ids.map(id => S.errors[id]).filter(Boolean);
+    if (err.length) return [1, Math.min.apply(null, err.map(e => e.last || 0))];
     return [2, Math.max.apply(null, t)];
   };
-  const R = shuffle(units).map(u => ({ u, s: sc(u) })).sort((a, b) => a.s[0] - b.s[0] || a.s[1] - b.s[1]);
-  const capDue = Math.max(1, Math.ceil(n * 0.4));
-  const due = R.filter(x => x.s[0] === 0).slice(0, capDue), rest = R.filter(x => x.s[0] !== 0);
-  return due.concat(rest).map(x => x.u);
+  return shuffle(units).map(u => ({ u, s: sc(u) })).sort((a, b) => a.s[0] - b.s[0] || a.s[1] - b.s[1]).map(x => x.u);
 }
 function bankPick(cat, n) {
   const pool = allQ(cat);
@@ -1197,16 +1192,16 @@ function bankPick(cat, n) {
     const g = {};
     pool.forEach(q => { const k = q.pid || q.id; (g[k] = g[k] || []).push(q); });
     const units = Object.keys(g).map(k => ({ items: g[k], ids: g[k].map(q => q.id), seenKeys: g[k].map(q => q.id) }));
-    const keys = rankUnits(units, Math.max(1, Math.round(n / 4)));
+    const keys = rankUnits(units);
     const out = [];
     // textes entiers uniquement : on ajoute un texte seulement s'il tient dans la séance
     for (const u of keys) { if (out.length >= n) break; if (out.length + u.items.length <= n) out.push.apply(out, u.items); }
     if (!out.length) { const u = units.slice().sort((a, b) => a.items.length - b.items.length)[0]; out.push.apply(out, u.items); }
     return out;
   }
-  return rankUnits(pool.map(q => ({ items: [q], ids: [q.id], seenKeys: [q.id] })), n).slice(0, n).map(u => u.items[0]);
+  return rankUnits(pool.map(q => ({ items: [q], ids: [q.id], seenKeys: [q.id] }))).slice(0, n).map(u => u.items[0]);
 }
-function setPick(n) { return rankUnits(allSets().map(s => ({ items: [s], ids: s.qs.map(q => q.id), seenKeys: [s.id] })), n).slice(0, n).map(u => u.items[0]); }
+function setPick(n) { return rankUnits(allSets().map(s => ({ items: [s], ids: s.qs.map(q => q.id), seenKeys: [s.id] }))).slice(0, n).map(u => u.items[0]); }
 function genQ(cat) { const q = GEN.generate(cat); return q ? normQ(q) : null; }
 
 /* ------------------------------ Sons (Web Audio) ------------------------- */
