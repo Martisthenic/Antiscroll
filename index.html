@@ -1065,7 +1065,7 @@ function qPace(q, first) {
   return { t: t * 1000, m: m * 1000 };
 }
 
-const BUILD = '20261218-1548';
+const BUILD = '20261218-1607';
 // Détecte une nouvelle version publiée (cache du navigateur/iOS trop collant) et propose de recharger.
 function checkUpdate() {
   if (!/^https?:$/.test(location.protocol) || !navigator.onLine) return;
@@ -1914,7 +1914,7 @@ function renderMore() {
         <label class="btn sm" style="min-height:48px">Fichier<input type="file" id="impFile" accept=".json,application/json" hidden></label>
       </div>
       <div class="res" id="impRes"></div>
-      <div class="dim" style="font-size:12px;margin-top:8px">Déjà importées : ${S.imported.length ? Object.keys(impCount).map(c => `${CATS[c].s} ${impCount[c]}`).join(' · ') : 'aucune'}${S.imported.length ? ` · <button class="dim" id="impClear" style="text-decoration:underline;font-size:12px">tout supprimer</button>` : ''}</div>
+      <div class="dim" style="font-size:12px;margin-top:8px">Sur ce téléphone, non publiées : ${S.imported.length ? Object.keys(impCount).map(c => `${CATS[c].s} ${impCount[c]}`).join(' · ') : 'aucune'}${S.imported.length ? ` · <button class="dim" id="impClear" style="text-decoration:underline;font-size:12px">tout supprimer</button>` : ''}</div>
       <div style="margin-top:12px">${Object.keys(SCHEMAS).map(k => `<details class="sch"><summary>${esc(k)}</summary><pre>${esc(SCHEMAS[k])}</pre></details>`).join('')}
       <p class="dim" style="font-size:11.5px;margin:10px 0 0">Les commentaires // ci-dessus sont explicatifs : ne les mets pas dans ton JSON. Doublons ignorés par <code>id</code>. Un tableau peut mélanger tous les types.</p></div>
     </div>
@@ -2525,6 +2525,10 @@ async function loadShared() {
   snap.forEach(d => { try { items.push(JSON.parse(d.data().data)); } catch (e) {} });
   CLOUD.sharedCache = { items, t: Date.now() };
   try { localStorage.setItem(SHARED_KEY, JSON.stringify(CLOUD.sharedCache)); } catch (e) {}
+  // Nettoyage : une copie locale identique à la version publiée est inutile (elle reste dans le cache partagé).
+  const pubJ = new Map(items.map(e => [e.id, JSON.stringify(e)]));
+  const keep = S.imported.filter(e => pubJ.get(e.id) !== JSON.stringify(e));
+  if (keep.length !== S.imported.length) { S.imported = keep; save({ noPush: true }); }
   CACHE = null;
 }
 async function publishEntries(entries) {
